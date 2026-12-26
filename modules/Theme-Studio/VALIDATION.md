@@ -61,12 +61,12 @@ The regression fixes include theme sources nested under `themes/`, explicit Beau
 ## Reproduce
 
 ```bash
-python3 -m unittest discover -s modules/Theme_Studio/tests -v
-python3 modules/Theme_Studio/tests/smoke_gtk.py
-python3 modules/Theme_Studio/tests/smoke_catalog.py --family orchis --profile compact-all-colors
-python3 modules/Theme_Studio/tests/smoke_catalog.py --output /tmp/theme-studio-catalog-results.json
-shellcheck modules/Theme_Studio/rtd-theme-studio
-bash -n modules/Theme_Studio/rtd-theme-studio
+python3 -m unittest discover -s modules/Theme-Studio/tests -v
+python3 modules/Theme-Studio/tests/smoke_gtk.py
+python3 modules/Theme-Studio/tests/smoke_catalog.py --family orchis --profile compact-all-colors
+python3 modules/Theme-Studio/tests/smoke_catalog.py --output /tmp/theme-studio-catalog-results.json
+shellcheck modules/Theme-Studio/rtd-theme-studio
+bash -n modules/Theme-Studio/rtd-theme-studio
 ```
 
 The catalog smoke test downloads large archives and needs build prerequisites, disk space and inodes. Its temporary homes are cleaned on normal completion; it reports nonzero status for any failing family. The GUI test needs a display. Set `RTD_STUDIO_SMOKE_SCREENSHOT` to an output PNG path to capture its initial window.

@@ -1,20 +1,20 @@
 # Set up software and the desktop
 
-[Task guide](USE_CASES.md) · [Maintenance](MAINTENANCE.md) · [Troubleshooting](TROUBLESHOOTING.md)
+[Task guide](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/USE_CASES.md) · [Maintenance](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/MAINTENANCE.md) · [Troubleshooting](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/TROUBLESHOOTING.md)
 
 ## Configure a fresh Linux workstation
 
 **Goal:** Install one useful group of applications, verify it, and keep track of what changed. A bundle is a recipe, not an isolated container. It may add repositories, install multiple packages or alter configuration.
 
-1. Sign in to the desktop you intend to configure. Make a [backup](BACKUP_AND_MEDIA.md) if this is an existing installation. Run `rtd-oem-bundle-manager`. The bootstrap may already have opened it; do not start a second copy.
+1. Sign in to the desktop you intend to configure. Make a [backup](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/BACKUP_AND_MEDIA.md) if this is an existing installation. Run `rtd-oem-bundle-manager`. The bootstrap may already have opened it; do not start a second copy.
 2. Read the counts on the main screen. Choose **Installed Bundles** to see what the manager recognizes before adding anything.
 
-![Bundle Manager home with installation, removal and installed-bundle choices](../modules/oem-bundle-manager.mod/image/README/main.png)
+![Bundle Manager home with installation, removal and installed-bundle choices](images/main.png)
 
 3. Choose **Install Bundles**. Focus the list and type to search. Read the description, category and status; tick one relevant entry, such as a browser or office bundle available on your distribution. Merely highlighting a row may not check it.
 4. Confirm the selection, review the summary and authorize the requested system changes. Keep the terminal and progress window open while packages download. Read the install summary for failures rather than relying on a progress percentage.
 
-![Install Bundles checklist with a selected recipe and description](../modules/oem-bundle-manager.mod/image/README/install.png)
+![Install Bundles checklist with a selected recipe and description](images/install.png)
 
 5. Reopen **Installed Bundles**. Start the installed application from the desktop as your normal user. If it is missing, check the operation result and package source. Resolve repository or authorization errors before retrying only the failed bundle.
 
@@ -24,9 +24,9 @@
 2. Check only the intended recipe. The removal path runs the recipe with its remove action. Read proposed package removals; cancel if they affect needed software.
 3. Confirm, wait for the result, then check **Installed Bundles** and start a related application you need to keep. Removing a recipe does not promise to undo every setting or delete user data.
 
-![Reviewing installed bundles for removal](../modules/oem-bundle-manager.mod/image/README/remove.png)
+![Reviewing installed bundles for removal](images/remove.png)
 
-For one package rather than a role, see [individual package administration](MAINTENANCE.md#find-or-remove-a-package).
+For one package rather than a role, see [individual package administration](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/MAINTENANCE.md#find-or-remove-a-package).
 
 ## Change and save GNOME tweaks
 
@@ -62,4 +62,4 @@ Run these commands **as the logged-in GNOME user**, not with sudo. For KDE, use 
 2. Choose a matching result. If you only want the files, review `--no-install` in the [extension guide](../modules/gnome-shell-extension-installer.mod/README.md). Do not skip prompts on the first attempt.
 3. After installation, sign out and back in if required. Inspect `gnome-extensions list` and the Extensions application. Enable one extension at a time. If the panel misbehaves, disable that extension before changing unrelated settings.
 
-[Theme Studio reference](../modules/Theme-Studio/README.md) · [GNOME tweaks reference](../modules/rtd-oem-tweaks.mod/README.md) · [Back to tasks](USE_CASES.md)
+[Theme Studio reference](../modules/Theme-Studio/README.md) · [GNOME tweaks reference](../modules/rtd-oem-tweaks.mod/README.md) · [Back to tasks](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/USE_CASES.md)

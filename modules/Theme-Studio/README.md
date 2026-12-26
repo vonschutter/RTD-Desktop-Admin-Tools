@@ -1,6 +1,6 @@
 # RTD Theme Studio
 
-[Back to Modules](../README.md) · [Tool Reference](../../docs/TOOLS.md) · [Research and feature mapping](REFERENCES.md)
+[Back to Modules](../README.md) · [Tool Reference](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/TOOLS.md) · [Research and feature mapping](REFERENCES.md)
 
 An independent GTK4/Libadwaita GNOME appearance studio, inspired by the public LinuxTex ThemeStudio feature description. It provides a visual look gallery, searchable community theme and icon catalogs, a component mixer, saved looks, and reversible user-local changes. It does not contain the paid application's code, screenshots, or wallpapers.
 

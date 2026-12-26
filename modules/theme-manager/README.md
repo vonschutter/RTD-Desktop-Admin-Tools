@@ -2,7 +2,7 @@
 
 ![RTD GNOME Theme Manager banner](Media_files/theme-manager-banner.png)
 
-[Back to Tool Reference](../../docs/TOOLS.md) | [Back to Modules](../README.md)
+[Back to Tool Reference](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/TOOLS.md) | [Back to Modules](../README.md)
 
 ## Purpose
 

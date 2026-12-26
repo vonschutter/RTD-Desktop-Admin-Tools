@@ -18,9 +18,10 @@ theme_studio::bootstrap_library() {
 	local path
 	for path in \
 		"${SCRIPT_DIR}/../../core/_rtd_library" \
+		"${SCRIPT_DIR}/../../../RTD-Core-Admin-Tools/core/_rtd_library" \
 		"/opt/rtd/core/_rtd_library" \
-		"${HOME:-}/GIT/RTD-Setup/core/_rtd_library" \
-		"${HOME:-}/RTD-Setup/core/_rtd_library"; do
+		"${HOME:-}/GIT/RTD-Core-Admin-Tools/core/_rtd_library" \
+		"${HOME:-}/RTD-Core-Admin-Tools/core/_rtd_library"; do
 		[[ -r "$path" ]] || continue
 		# shellcheck source=/dev/null
 		source "$path" ""

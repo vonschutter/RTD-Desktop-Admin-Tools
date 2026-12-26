@@ -31,7 +31,7 @@
 #::
 #:: Background: This script is shared in the hopes that someone will find it useful. To encourage sharing changes
 #:: 		 back to the source this script is released under the GPL v3. (see source location for details)
-#::		 https://github.com/vonschutter/RTD-Setup/raw/master/LICENSE.md
+#::		 https://github.com/vonschutter/RTD-Desktop-Admin-Tools/raw/main/LICENSE.md
 #::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -477,7 +477,7 @@ find_rtd_wallpaper_dir() {
 		fi
 	done
 
-	raw_base="${RTD_MACOS_SETUP_RAW_URL:-https://raw.githubusercontent.com/vonschutter/RTD-Setup/main}"
+	raw_base="${RTD_MACOS_SETUP_RAW_URL:-https://raw.githubusercontent.com/vonschutter/RTD-Desktop-Admin-Tools/main}"
 	fallback_dir="${TMPDIR:-/tmp}/rtd-macos-wallpaper"
 	mkdir -p "$fallback_dir" 2>/dev/null || return 1
 	if command -v curl >/dev/null 2>&1; then

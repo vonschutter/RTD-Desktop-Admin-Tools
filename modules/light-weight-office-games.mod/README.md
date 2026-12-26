@@ -1,6 +1,6 @@
 # Lightweight Office Games Installer
 
-[Back to Modules](../README.md) | [Tool Reference](../../docs/TOOLS.md)
+[Back to Modules](../README.md) | [Tool Reference](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/TOOLS.md)
 
 `rtd-light-weight-office-games` is a graphical installer for a curated set of lightweight games that fit quiet desktop or office use: solitaire, chess, sudoku, mines, mahjongg, poker, Go, and related tile/card games.
 

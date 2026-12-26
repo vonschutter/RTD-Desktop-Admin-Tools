@@ -59,8 +59,8 @@ BANNER = first_existing_path(
     APP_DIR / "Media_files" / "rtd-oem-tweaks-banner.svg",
     LINK_DIR / "Media_files" / "rtd-oem-tweaks-banner.svg",
     Path("/opt/rtd/modules/rtd-oem-tweaks.mod/Media_files/rtd-oem-tweaks-banner.svg"),
-    Path.home() / "GIT/RTD-Setup/modules/rtd-oem-tweaks.mod/Media_files/rtd-oem-tweaks-banner.svg",
-    Path.home() / "RTD-Setup/modules/rtd-oem-tweaks.mod/Media_files/rtd-oem-tweaks-banner.svg",
+    Path.home() / "GIT/RTD-Desktop-Admin-Tools/modules/rtd-oem-tweaks.mod/Media_files/rtd-oem-tweaks-banner.svg",
+    Path.home() / "RTD-Desktop-Admin-Tools/modules/rtd-oem-tweaks.mod/Media_files/rtd-oem-tweaks-banner.svg",
 )
 
 

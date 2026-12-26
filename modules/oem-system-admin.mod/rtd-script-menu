@@ -67,12 +67,21 @@ fi
 #::::::::::::::                                          ::::::::::::::::::::::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
-_run=$(find /opt/$_tla/modules -name "${_tla}*"|cut -f6 -d/ | zenity --list --title "Search Results" --text "OEM Tools and Scripts List" --column "Files" --width=800 --height=600 2>/dev/null )
-exit_status=$?
-
-case $exit_status in
-        1) clear && echo [Cancel] && exit ;;
-        255) clear && echo [ESC] && exit ;;
-esac
-
-if [[ -n ${_run} ]] ; then bash ${_run} ; else echo "$0 Nothing requested..." ; fi
+# Only offer commands registered by RTD; do not treat helpers as public tools.
+commands=()
+for link in /usr/local/bin/rtd-*; do
+    [[ -L $link && -x $link && ${link##*/} != rtd-script-menu ]] || continue
+    [[ $(readlink -f -- "$link") == /opt/rtd/modules/* ]] || continue
+    commands+=("${link##*/}")
+done
+_run=$(zenity --list --title "RTD Tools" --text "Select a command" --column "Command" --width=800 --height=600 "${commands[@]}") || exit 0
+for cmd in "${commands[@]}"; do
+    if [[ $cmd == "$_run" ]]; then
+        for terminal in x-terminal-emulator konsole xterm; do
+            if command -v "$terminal" >/dev/null; then exec "$terminal" -e "/usr/local/bin/$cmd"; fi
+        done
+        if command -v gnome-terminal >/dev/null; then exec gnome-terminal -- "/usr/local/bin/$cmd"; fi
+        zenity --error --text="No supported terminal emulator is installed."
+        exit 1
+    fi
+done

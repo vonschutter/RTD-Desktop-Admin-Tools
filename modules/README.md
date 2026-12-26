@@ -1,0 +1,13 @@
+# Desktop modules
+
+- [Theme-Studio](Theme-Studio/README.md)
+- [gnome-shell-extension-installer.mod](gnome-shell-extension-installer.mod/README.md)
+- [light-weight-office-games.mod](light-weight-office-games.mod/README.md)
+- [oem-app-runner.mod](oem-app-runner.mod/README.md)
+- [rtd-desktop-look-switcher.mod](rtd-desktop-look-switcher.mod/README.md)
+- [rtd-oem-tweaks.mod](rtd-oem-tweaks.mod/README.md)
+- [steam-world-of-tanks-utility.mod](steam-world-of-tanks-utility.mod/README.md)
+- [steam-world-of-warships-utility.mod](steam-world-of-warships-utility.mod/README.md)
+- [system-hardware-information.mod](system-hardware-information.mod/README.md)
+- [theme-manager](theme-manager/README.md)
+- Desktop helpers: Huion, Tracker, Script Menu and Xterm console.

@@ -1,0 +1,14 @@
+{
+  "rtd-configure-huion": {},
+  "rtd-script-menu": {
+    "name": "RTD Script Menu",
+    "args": [],
+    "icon": "system-run"
+  },
+  "rtd-tracker-force-update": {},
+  "rtd-xterm-sysconsole": {
+    "name": "RTD System Console",
+    "args": [],
+    "icon": "utilities-terminal"
+  }
+}

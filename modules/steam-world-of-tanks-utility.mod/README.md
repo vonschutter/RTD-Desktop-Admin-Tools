@@ -35,7 +35,7 @@ rtd-steam-world-of-tanks-utility
 Use this option if you only want to test or run the World of Tanks helper without installing the full RTD toolset.
 
 ```sh
-wget https://github.com/vonschutter/RTD-Setup/raw/main/modules/steam-world-of-tanks-utility.mod/rtd-steam-world-of-tanks-utility
+wget https://github.com/vonschutter/RTD-Desktop-Admin-Tools/raw/main/modules/steam-world-of-tanks-utility.mod/rtd-steam-world-of-tanks-utility
 chmod +x ./rtd-steam-world-of-tanks-utility
 ./rtd-steam-world-of-tanks-utility
 ```
