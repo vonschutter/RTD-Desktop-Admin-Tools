@@ -1,9 +1,0 @@
-{
-  "rtd-theme-manager": {
-    "name": "RTD Theme Manager",
-    "args": [],
-    "icon": "preferences-desktop-theme",
-    "only": "GNOME;",
-    "requires": "theme-manager-gtk.py"
-  }
-}

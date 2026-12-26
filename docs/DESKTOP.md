@@ -42,19 +42,17 @@ Run these commands **as the logged-in GNOME user**, not with sudo. For KDE, use 
 
 ## Try a look and revert it
 
-**Choose a tool:** `rtd-theme-manager` applies installed themes and desktop profiles. `rtd-desktop-look-switcher` is a compatibility entry point. `rtd-theme-studio` can also install theme families, mix components, save looks and recover changes.
+For bundled themes, open [RTD Theme Manager](https://github.com/vonschutter/RTD-Themes/tree/master/modules/theme-manager). Choose **Plus! Themes**, check the parts you want and apply them. Save a personal combination from **Individual Elements**, or use **Undo last theme** for the most recent Plus! change. On Plasma choose the RTD packages in Global Theme. The command `rtd-desktop-look-switcher` still opens Manager.
+
+For online themes, use **Open Theme Studio** or start the separate app:
 
 1. Start `rtd-theme-studio` in your GNOME session or run `rtd-theme-studio --terminal`. Review dependency prompts. Do not run the whole program as root.
 2. Before experimenting, save a named look with `rtd-theme-studio save-look before-lab` or the saved-look controls. Record the current wallpaper and whether you use a GTK 4 override.
 3. Browse **Looks** and choose one preview. Review the missing families and downloads before applying. A preview is an illustration, not a live capture of your desktop.
 
-![Theme Studio gallery, with component and recovery tabs](../modules/Theme-Studio/Media_files/preview.png)
-
 4. Use **Customize** to change one component at a time. Try icons without changing the Shell or GTK 4 CSS first. Reopen an application to inspect it. Sandboxed applications may keep their own styles.
 5. Use **Library & Recovery** or `rtd-theme-studio undo` to reverse the last appearance change. Reapply the saved combination with `rtd-theme-studio apply-look before-lab`. If an operation was interrupted, use `rtd-theme-studio recover` before applying another look.
 6. A rollback does not uninstall downloaded themes. Use `rtd-theme-studio list installed`, switch away from the family, then remove only an inactive managed family. A distribution reset is not the same as restoring your own preferences.
-
-![Theme Manager showing profiles and an appearance preview](../modules/theme-manager/Media_files/main-window.png)
 
 ### Install a GNOME Shell extension
 
@@ -62,4 +60,4 @@ Run these commands **as the logged-in GNOME user**, not with sudo. For KDE, use 
 2. Choose a matching result. If you only want the files, review `--no-install` in the [extension guide](../modules/gnome-shell-extension-installer.mod/README.md). Do not skip prompts on the first attempt.
 3. After installation, sign out and back in if required. Inspect `gnome-extensions list` and the Extensions application. Enable one extension at a time. If the panel misbehaves, disable that extension before changing unrelated settings.
 
-[Theme Studio reference](../modules/Theme-Studio/README.md) · [GNOME tweaks reference](../modules/rtd-oem-tweaks.mod/README.md) · [Back to tasks](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/USE_CASES.md)
+[Theme Studio reference](https://github.com/vonschutter/RTD-Themes/blob/master/modules/Theme-Studio/README.md) · [GNOME tweaks reference](../modules/rtd-oem-tweaks.mod/README.md) · [Back to tasks](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/USE_CASES.md)
