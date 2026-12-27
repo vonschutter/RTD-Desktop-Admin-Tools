@@ -549,7 +549,7 @@ tweak_is_applied() {
 		gsettings_value_is org.gnome.nautilus.list-view default-zoom-level "'small'"
 		;;
 	app_folders)
-		gsettings_compact_value_is org.gnome.desktop.app-folders folder-children "['accessories', 'chrome-apps', 'games', 'graphics', 'internet', 'office', 'programming', 'science', 'sound---video', 'system-tools', 'universal-access', 'wine', 'OEM', '3D-Printing', 'Cloud']" &&
+		gsettings_compact_value_is org.gnome.desktop.app-folders folder-children "['accessories', 'chrome-apps', 'games', 'graphics', 'internet', 'office', 'programming', 'science', 'sound---video', 'system-tools', 'universal-access', 'wine', 'OEM', '3D-Printing', 'Cloud', 'RTD']" &&
 			overlay_folder_matches org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/accessories/ "Accessories" "['Utility']" &&
 			overlay_folder_matches org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/chrome-apps/ "Chrome Apps" "['chrome-apps']" &&
 			overlay_folder_matches org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/games/ "Games" "['Game']" &&
@@ -562,6 +562,7 @@ tweak_is_applied() {
 			overlay_folder_matches org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/system-tools/ "System Tools" "['System', 'Settings']" &&
 			overlay_folder_matches org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/universal-access/ "Universal Access" "['Accessibility']" &&
 			overlay_folder_matches org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/wine/ "Wine" "['Wine', 'X-Wine', 'Wine-Programs-Accessories']" &&
+			overlay_folder_matches org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/RTD/ "RTD" "['X-RTD']" &&
 			overlay_folder_matches org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/OEM/ "OEM" "['OEM']" &&
 			overlay_folder_matches org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/3D-Printing/ "3D-Printing" "['3D-Printing', 'CAD', '3D', '3DGraphics']" &&
 			overlay_folder_matches org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/Cloud/ "Cloud" "['Cloud-Management', 'Cloud', 'aws', 'azure', 'gcp']"
@@ -1069,7 +1070,7 @@ reset_tweak() {
 	local profiles uuid schema folder setting_key
 	local -a app_folders=(
 		accessories chrome-apps games graphics internet office programming science
-		sound---video system-tools universal-access wine OEM 3D-Printing Cloud
+		sound---video system-tools universal-access wine OEM 3D-Printing Cloud RTD
 	)
 	local -a dock_keys=(
 		click-action dock-position apply-custom-theme custom-background-color
