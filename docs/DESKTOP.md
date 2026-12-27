@@ -42,9 +42,7 @@ Run these commands **as the logged-in GNOME user**, not with sudo. For KDE, use 
 
 ## Try a look and revert it
 
-For bundled themes, open [RTD Theme Manager](https://github.com/vonschutter/RTD-Themes/tree/main/modules/theme-manager). Choose **Plus! Themes**, check the parts you want and apply them. Save a personal combination from **Individual Elements**, or use **Undo last theme** for the most recent Plus! change. On Plasma choose the RTD packages in Global Theme. The command `rtd-desktop-look-switcher` still opens Manager.
-
-For online themes, use **Open Theme Studio** or start the separate app:
+Use [RTD Theme Studio](https://github.com/vonschutter/RTD-Themes/tree/main/modules/Theme-Studio) to apply a desktop layout with **OS Look** or change colors and wallpaper with **Plus!**.
 
 1. Start `rtd-theme-studio` in your GNOME session or run `rtd-theme-studio --terminal`. Review dependency prompts. Do not run the whole program as root.
 2. Before experimenting, save a named look with `rtd-theme-studio save-look before-lab` or the saved-look controls. Record the current wallpaper and whether you use a GTK 4 override.
