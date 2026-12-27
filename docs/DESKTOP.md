@@ -42,7 +42,7 @@ Run these commands **as the logged-in GNOME user**, not with sudo. For KDE, use 
 
 ## Try a look and revert it
 
-For bundled themes, open [RTD Theme Manager](https://github.com/vonschutter/RTD-Themes/tree/master/modules/theme-manager). Choose **Plus! Themes**, check the parts you want and apply them. Save a personal combination from **Individual Elements**, or use **Undo last theme** for the most recent Plus! change. On Plasma choose the RTD packages in Global Theme. The command `rtd-desktop-look-switcher` still opens Manager.
+For bundled themes, open [RTD Theme Manager](https://github.com/vonschutter/RTD-Themes/tree/main/modules/theme-manager). Choose **Plus! Themes**, check the parts you want and apply them. Save a personal combination from **Individual Elements**, or use **Undo last theme** for the most recent Plus! change. On Plasma choose the RTD packages in Global Theme. The command `rtd-desktop-look-switcher` still opens Manager.
 
 For online themes, use **Open Theme Studio** or start the separate app:
 
@@ -60,4 +60,4 @@ For online themes, use **Open Theme Studio** or start the separate app:
 2. Choose a matching result. If you only want the files, review `--no-install` in the [extension guide](../modules/gnome-shell-extension-installer.mod/README.md). Do not skip prompts on the first attempt.
 3. After installation, sign out and back in if required. Inspect `gnome-extensions list` and the Extensions application. Enable one extension at a time. If the panel misbehaves, disable that extension before changing unrelated settings.
 
-[Theme Studio reference](https://github.com/vonschutter/RTD-Themes/blob/master/modules/Theme-Studio/README.md) · [GNOME tweaks reference](../modules/rtd-oem-tweaks.mod/README.md) · [Back to tasks](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/USE_CASES.md)
+[Theme Studio reference](https://github.com/vonschutter/RTD-Themes/blob/main/modules/Theme-Studio/README.md) · [GNOME tweaks reference](../modules/rtd-oem-tweaks.mod/README.md) · [Back to tasks](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/USE_CASES.md)
