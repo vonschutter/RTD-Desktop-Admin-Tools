@@ -4,29 +4,23 @@
 
 ## Configure a fresh Linux workstation
 
-**Goal:** Install one useful group of applications, verify it, and keep track of what changed. A bundle is a recipe, not an isolated container. It may add repositories, install multiple packages or alter configuration.
+Run `rtd-oem-bundle-manager` or open **RTD → RTD Software Bundles**. Use **Esc** for a window or **F11** to toggle full screen. On the left, **1/4** means one of four applications is installed for the system.
 
-1. Sign in to the desktop you intend to configure. Make a [backup](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/BACKUP_AND_MEDIA.md) if this is an existing installation. Run `rtd-oem-bundle-manager`. The bootstrap may already have opened it; do not start a second copy.
-2. Read the counts on the main screen. Choose **Installed Bundles** to see what the manager recognizes before adding anything.
+![Software bundles and installed application counts](images/main.png)
 
-![Bundle Manager home with installation, removal and installed-bundle choices](images/main.png)
+1. Choose **Add software**. Browse the capabilities on the left or press **Ctrl+F** to search for a task or application.
+2. Click **Add bundle** to select all missing titles, or choose individual applications on the right. You can deselect titles from a bundle and combine selections across bundles. The RTD library handles dependencies.
+3. Choose **Review changes**, check the sources and select **Install**. Authorize the requested changes. Watch the log and use **Retry failed** after correcting a problem.
 
-3. Choose **Install Bundles**. Focus the list and type to search. Read the description, category and status; tick one relevant entry, such as a browser or office bundle available on your distribution. Merely highlighting a row may not check it.
-4. Confirm the selection, review the summary and authorize the requested system changes. Keep the terminal and progress window open while packages download. Read the install summary for failures rather than relying on a progress percentage.
-
-![Install Bundles checklist with a selected recipe and description](images/install.png)
-
-5. Reopen **Installed Bundles**. Start the installed application from the desktop as your normal user. If it is missing, check the operation result and package source. Resolve repository or authorization errors before retrying only the failed bundle.
+![Individual application selections in a browser bundle](images/install.png)
 
 ### Remove an unwanted bundle
 
-1. Check for shared packages and save any application data. Select **Remove Bundles**. Review the listed installed entries.
-2. Check only the intended recipe. The removal path runs the recipe with its remove action. Read proposed package removals; cancel if they affect needed software.
-3. Confirm, wait for the result, then check **Installed Bundles** and start a related application you need to keep. Removing a recipe does not promise to undo every setting or delete user data.
+Choose **Remove software**. Select **Remove bundle** or click just the installed titles you no longer want. Check **Review changes** before choosing **Remove**. This affects system packages for all users, even if they weren't installed through RTD. Back up your data and keep shared tools you still need. One-way OEM configuration actions are not uninstallable software.
 
-![Reviewing installed bundles for removal](images/remove.png)
+![Choosing a media bundle for removal](images/remove.png)
 
-For one package rather than a role, see [individual package administration](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/MAINTENANCE.md#find-or-remove-a-package).
+See the [Bundle Manager guide](https://github.com/vonschutter/RTD-Core-Admin-Tools/tree/main/modules/oem-bundle-manager.mod) for troubleshooting and unattended use, or [individual package administration](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/MAINTENANCE.md#find-or-remove-a-package) for other packages.
 
 ## Change and save GNOME tweaks
 
