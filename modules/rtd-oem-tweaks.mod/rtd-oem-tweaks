@@ -5,10 +5,10 @@
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #:::::::::::::::::::::::::::::::::::::::// RTD OEM GNOME Tweaks //::::::::::::::::::::::::::::::::::::// Linux //::::::::
 #:: Author(s):    RTD
-#:: Version:      1.14
+#:: Version:      1.15
 #::
 #:: Purpose:      Apply a curated set of GNOME desktop tweaks from the RTD library
-#::               through a checklist-style GUI.
+#::               through a reviewable queue. Validate whole profiles before applying.
 #::
 #:: Value:        Makes it faster to bring a workstation to a known-good OEM
 #::               desktop state without manually changing many GNOME settings.
@@ -26,7 +26,7 @@
 #::               rtd-oem-tweaks --auto (prepare launch dependencies only)
 #:: Dependencies: RTD Core, GNOME, GSettings, GTK 3 or Zenity. Only approved
 #::               host repairs require elevation; --noninteractive never prompts.
-#::               Core manages the user greeting; Theme Studio owns the optional
+#::               Core manages the user greeting; Theme Studio Plus! owns the optional
 #::               terminal preset. Open a new shell after changing either switch.
 #::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -189,7 +189,7 @@ declare -A MENU_DESCRIPTION=(
 	["tilix"]="Applies the RTD Tilix configuration and profile import."
 	["terminal"]="Applies consistent GNOME Terminal profile defaults."
 	["motd"]="Show the system message and an RTD quote before the first Bash or Zsh prompt."
-	["terminal_theme"]="Apply GNOME Dark and Titus Rounded with Theme Studio. Turn off to restore the previous settings."
+	["terminal_theme"]="Apply GNOME Dark and Titus Rounded with Theme Studio Plus!. Turn off to restore the previous settings."
 	["dock"]="Applies RTD Dash-to-Dock layout and indicator defaults."
 	["panel"]="Applies RTD Dash-to-Panel layout and indicator defaults."
 	["buttons_custom"]="Prompts for a custom GNOME button-layout string."
@@ -393,7 +393,7 @@ dconf_key_unset() {
 	[[ -z "$(dconf read "${key_path}" 2>/dev/null)" ]]
 }
 
-# Prefer the managed installation, but also support standalone Theme Studio.
+# Prefer the managed installation, but also support standalone Theme Studio Plus!.
 terminal_studio() {
 	local managed="$SCRIPT_DIR/../Theme-Studio/rtd-theme-studio"
 	if [[ -x $managed ]]; then
@@ -403,7 +403,7 @@ terminal_studio() {
 	fi
 }
 
-# Theme Studio owns the palette, Starship, fonts, status and recovery journal.
+# Theme Studio Plus! owns the palette, Starship, fonts, status and recovery journal.
 # Only a requested change can prompt for repairs; displaying the list cannot.
 terminal_theme() {
 	local action=$1 studio status="" probe=127 rc
@@ -423,11 +423,11 @@ terminal_theme() {
 		0) ;;
 		2|127)
 			# Missing command/runtime or an older Studio without this preset.
-			local question="Install or update Theme Studio through RTD Setup? This refreshes the selected system components and requires administrator access. The terminal preset affects only your account."
+			local question="Install or update Theme Studio Plus! through RTD Setup? This refreshes the selected system components and requires administrator access. The terminal preset affects only your account."
 			rtd_ui::desktop_prompt question "$PUBLICATION" "$question" || return 130
-			rtd_ui::during_repair "$PUBLICATION" "Preparing Theme Studio…" oem::deploy_themes || return 1
+			rtd_ui::during_repair "$PUBLICATION" "Preparing Theme Studio Plus!…" oem::deploy_themes || return 1
 			if ! studio=$(terminal_studio) || ! "$studio" oem-terminal status >/dev/null; then
-				echo "Theme Studio did not pass its terminal check. Run rtd-self-update and retry." >&2
+				echo "Theme Studio Plus! did not pass its terminal check. Run rtd-self-update and retry." >&2
 				return 1
 			fi
 			;;
@@ -879,15 +879,6 @@ valid_tweak_key() {
 	return 1
 }
 
-reset_menu_selection() {
-	local key
-
-	for key in "${MENU_KEYS[@]}"; do
-		MENU_STATE["${key}"]="FALSE"
-		MENU_SELECTION["${key}"]="FALSE"
-	done
-}
-
 prompt_profile_name() {
 	local name safe_name
 
@@ -938,7 +929,7 @@ show_profile_builder() {
 }
 
 save_profile() {
-	local selection profile_name profile_file key
+	local selection profile_name profile_file key stage
 	local -a selected_keys
 
 	selection="$(show_profile_builder 2>/dev/null)" || return 0
@@ -956,7 +947,8 @@ save_profile() {
 			--text "Profile '${profile_name}' already exists. Replace it?" || return 0
 	fi
 
-	mkdir -p "${PROFILE_DIR}"
+	mkdir -p "${PROFILE_DIR}" || return 1
+	stage=$(mktemp "$PROFILE_DIR/.profile.XXXXXXXX") || return 1
 	{
 		printf '# RTD OEM Tweaks profile\n'
 		printf '# name=%s\n' "${profile_name}"
@@ -965,7 +957,10 @@ save_profile() {
 		for key in "${selected_keys[@]}"; do
 			valid_tweak_key "${key}" && printf '%s\n' "${key}"
 		done
-	} >"${profile_file}"
+	} >"$stage" && mv -fT -- "$stage" "$profile_file" || {
+		rm -f -- "$stage"
+		return 1
+	}
 
 	zenity --info --title "${PUBLICATION}" --width 560 --text "Saved profile '${profile_name}' to:\n${profile_file}"
 }
@@ -997,26 +992,33 @@ choose_profile() {
 		"${options[@]}"
 }
 
+read_profile_keys() {
+    local profile_file line
+    local -n output=$2
+    output=()
+    profile_file=$(profile_path "$1") || return 1
+    [[ -f $profile_file && ! -L $profile_file && -r $profile_file ]] || {
+        write_error "Cannot read profile: $profile_file"
+        return 1
+    }
+    while IFS= read -r line || [[ -n $line ]]; do
+        [[ -n $line && $line != \#* ]] || continue
+        valid_tweak_key "$line" || { write_error "Unknown tweak ID: $line"; return 64; }
+        output+=("$line")
+    done < "$profile_file"
+    (( ${#output[@]} )) || { write_error "Empty profile."; return 64; }
+}
+
 load_profile() {
-	local profile profile_file line loaded_count=0
-
-	profile="$(choose_profile "${PUBLICATION} - Load Profile")" || return 0
-	profile_file="$(profile_path "${profile}")"
-	[[ -f "${profile_file}" ]] || {
-		zenity --error --title "${PUBLICATION}" --text "Profile file not found: ${profile_file}"
-		return 1
-	}
-
-	reset_menu_selection
-	while IFS= read -r line; do
-		[[ -n "${line}" && "${line}" != \#* ]] || continue
-		if valid_tweak_key "${line}"; then
-			MENU_STATE["${line}"]="TRUE"
-			loaded_count=$((loaded_count + 1))
-		fi
-	done <"${profile_file}"
-
-	zenity --info --title "${PUBLICATION}" --width 560 --text "Loaded profile '${profile}'.\n${loaded_count} tweak(s) selected for apply."
+    local profile key
+    local -a keys
+    profile="$(choose_profile "${PUBLICATION} - Load Profile")" || return 0
+    read_profile_keys "$profile" keys || {
+        zenity --error --title "$PUBLICATION" --text "Cannot load profile. Check the file and tweak IDs."
+        return 1
+    }
+    for key in "${keys[@]}"; do MENU_STATE["$key"]=TRUE; done
+    zenity --info --title "$PUBLICATION" --width 560 --text "Added ${#keys[@]} tweaks from $profile."
 }
 
 delete_profile() {
@@ -1208,8 +1210,8 @@ reset_tweak() {
 		done
 		;;
 	extensions)
-		reset_gsetting org.gnome.shell disable-user-extensions || true
-		reset_gsetting org.gnome.shell enabled-extensions || true
+		reset_gsetting org.gnome.shell disable-user-extensions &&
+			reset_gsetting org.gnome.shell enabled-extensions
 		;;
 	sleep_ac_off)
 		reset_gsetting org.gnome.settings-daemon.plugins.power sleep-inactive-ac-timeout &&
@@ -1296,6 +1298,10 @@ execute_tweak() {
 	local sound_file
 
 	set_last_tweak_label "${key}"
+	case "$key" in
+		buttons_custom|gtk4_custom|startup_on)
+			software::desktop_require "$PUBLICATION" zenity || return $? ;;
+	esac
 
 	case "${key}" in
 		mouse_accel)
@@ -1611,9 +1617,10 @@ apply_tweaks_cli() {
 	for key in "$@"; do
 		if ! valid_tweak_key "${key}"; then
 			write_error "Unknown tweak ID: ${key}"
-			rc=1
-			continue
+			return 64
 		fi
+	done
+	for key in "$@"; do
 		execute_tweak "${key}" 1
 		run_rc=$?
 		case "${run_rc}" in
@@ -1654,26 +1661,10 @@ set_tweak_state_cli() {
 }
 
 apply_profile_cli() {
-	local profile="$1"
-	local profile_file line
-	local -a keys=()
-
-	[[ -n "${profile}" ]] || {
-		write_error "No profile name was provided."
-		return 64
-	}
-	profile_file="$(profile_path "${profile}")"
-	[[ -f "${profile_file}" ]] || {
-		write_error "Profile file not found: ${profile_file}"
-		return 1
-	}
-
-	while IFS= read -r line; do
-		[[ -n "${line}" && "${line}" != \#* ]] || continue
-		valid_tweak_key "${line}" && keys+=("${line}")
-	done <"${profile_file}"
-
-	apply_tweaks_cli "${keys[@]}"
+    local -a keys
+    [[ -n ${1:-} ]] || { write_error "No profile name was provided."; return 64; }
+    read_profile_keys "$1" keys || return $?
+    apply_tweaks_cli "${keys[@]}"
 }
 
 gtk_frontend_ready() {
@@ -1748,8 +1739,6 @@ EOF
 		exit 1
 	}
 
-	initialize_menu_state 1
-
 	case "${1:-}" in
 	--status)
 		print_status
@@ -1799,6 +1788,7 @@ EOF
 
 	software::desktop_require 'RTD Desktop Tweaks' zenity || exit $?
 
+	initialize_menu_state 1
 	while true; do
 		selection="$(show_gtk_menu 2>/dev/null)"
 		menu_rc=$?

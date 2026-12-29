@@ -83,8 +83,7 @@ Profiles are simple text files stored in:
 ```
 
 Each profile contains one enabled tweak ID per line, making it easy to inspect
-or copy profiles between systems. In the GTK and Zenity interfaces, applying a
-profile makes the current toggles match the profile.
+or copy profiles between systems. Loading a profile adds its choices without resetting unrelated settings. Unknown or empty profiles are rejected before any changes. In GTK, search across categories, review all pending enables, resets and one-time actions, then apply. Refresh keeps edits; Discard edits reloads the desktop state.
 
 ## Notes
 

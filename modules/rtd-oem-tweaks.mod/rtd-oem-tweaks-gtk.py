@@ -4,10 +4,10 @@
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #::::::::::::::::::::::::::::::::::::// RTD OEM GNOME Tweaks GTK Frontend //::::::::::::::::::::::// Linux //:::::::::
 #:: Author(s):    RTD
-#:: Version:      1.14
+#:: Version:      1.15
 #::
 #:: Purpose:      Provide a GTK frontend for the RTD OEM GNOME Tweaks backend.
-#::               It displays available tweaks, profiles, and status in a desktop GUI.
+#::               Review pending changes and apply in the background without blocking GTK.
 #::
 #:: Value:        Makes the OEM tweak workflow easier to scan and operate than a
 #::               terminal checklist while keeping the Bash backend as the source
@@ -30,13 +30,14 @@ from pathlib import Path
 import os
 import subprocess
 import sys
+import tempfile
+import threading
 
 try:
     import gi
 
     gi.require_version("Gtk", "3.0")
-    gi.require_version("GdkPixbuf", "2.0")
-    from gi.repository import GdkPixbuf, GLib, Gtk
+    from gi.repository import GLib, Gtk
 except (ImportError, ValueError) as error:
     raise SystemExit(
         "RTD OEM Tweaks requires GTK 3 Python bindings (python3-gi): "
@@ -45,26 +46,13 @@ except (ImportError, ValueError) as error:
 
 
 APP_DIR = Path(__file__).resolve().parent
-LINK_DIR = Path(__file__).parent
 BACKEND = APP_DIR / "rtd-oem-tweaks"
 PROFILE_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "rtd" / "oem-tweak-profiles"
 ADVANCED_CATEGORIES = {"Advanced"}
 
 
-def first_existing_path(*paths):
-    for path in paths:
-        if path.is_file():
-            return path
-    return None
-
-
-BANNER = first_existing_path(
-    APP_DIR / "Media_files" / "rtd-oem-tweaks-banner.svg",
-    LINK_DIR / "Media_files" / "rtd-oem-tweaks-banner.svg",
-    Path("/opt/rtd/modules/rtd-oem-tweaks.mod/Media_files/rtd-oem-tweaks-banner.svg"),
-    Path.home() / "GIT/RTD-Desktop-Admin-Tools/modules/rtd-oem-tweaks.mod/Media_files/rtd-oem-tweaks-banner.svg",
-    Path.home() / "RTD-Desktop-Admin-Tools/modules/rtd-oem-tweaks.mod/Media_files/rtd-oem-tweaks-banner.svg",
-)
+# These commands perform a one-time action rather than setting a boolean.
+ACTIONS = {"reset_theme", "reload_shell", "buttons_custom", "gtk4_custom"}
 
 
 class Tweak:
@@ -106,44 +94,28 @@ class TweakWindow(Gtk.Window):
         self.category_buttons = {}
         self.selected_ids = set()
         self.profile_list = None
-        self.profile_selection = None
         self.search_text = ""
 
         self.load_css()
         self.add(self.build_window())
-        self.refresh_tweaks()
+        self.busy = False
+        self.connect("delete-event", lambda *_: self.busy)
         self.show_all()
+        self.refresh_tweaks()
 
     def load_css(self):
         css = b"""
-        .header {
-            background: #263b4d;
-            color: white;
-        }
-        .app-title {
-            color: white;
-            font-size: 28px;
-            font-weight: 700;
-        }
-        .app-subtitle {
-            color: #d7e8ff;
-            font-size: 14px;
-        }
-        .section-title {
-            font-size: 20px;
-            font-weight: 700;
-        }
-        .status-applied {
-            color: #1b7f3a;
-            font-weight: 700;
-        }
-        .status-pending {
-            color: #8a5a00;
-            font-weight: 700;
-        }
-        .muted {
-            color: #666666;
-        }
+        .header { padding: 14px 18px; background: linear-gradient(110deg, #12334c, #175664); }
+        .app-title { color: white; font-size: 23px; font-weight: bold; }
+        .app-subtitle { color: #dcf4ff; }
+        .section-title { font-size: 18px; font-weight: bold; }
+        .status-applied { color: @theme_selected_bg_color; font-weight: bold; }
+        .status-pending, .muted { opacity: .76; }
+        .change { background-color: alpha(@theme_selected_bg_color,.12); }
+        .choice { font-weight: bold; }
+        .sidebar button { border-radius: 8px; padding: 8px; }
+        .tweak-list { border: 1px solid alpha(currentColor,.15); border-radius: 10px; }
+        .tweak-list row { border-bottom: 1px solid alpha(currentColor,.08); }
         """
         provider = Gtk.CssProvider()
         provider.load_from_data(css)
@@ -158,11 +130,13 @@ class TweakWindow(Gtk.Window):
         outer.pack_start(self.build_header(), False, False, 0)
 
         body = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        self.body = body
         body.pack_start(self.build_sidebar(), False, False, 0)
 
         self.stack = Gtk.Stack()
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
         self.stack.set_transition_duration(180)
+        self.stack.connect("notify::visible-child-name", self.highlight_category)
         body.pack_start(self.stack, True, True, 0)
         outer.pack_start(body, True, True, 0)
 
@@ -170,35 +144,22 @@ class TweakWindow(Gtk.Window):
         return outer
 
     def build_header(self):
-        overlay = Gtk.Overlay()
-
-        if BANNER is not None:
-            try:
-                pixels = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(BANNER), 1100, 170, False)
-                overlay.add(Gtk.Image.new_from_pixbuf(pixels))
-                return overlay
-            except Exception:
-                pass
-
         header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        header.set_size_request(-1, 170)
-        header.set_border_width(24)
         header.get_style_context().add_class("header")
-        overlay.add(header)
 
-        title = Gtk.Label(label="RTD OEM Tweaks")
+        title = Gtk.Label(label="OEM Tweaks   ·   RunTime Data")
         title.set_halign(Gtk.Align.START)
         title.get_style_context().add_class("app-title")
         header.pack_start(title, False, False, 0)
 
         subtitle = Gtk.Label(
-            label="Choose practical desktop improvements, apply them, and save reusable profiles."
+            label="Review changes across all categories before applying them to this account."
         )
         subtitle.set_halign(Gtk.Align.START)
         subtitle.set_line_wrap(True)
         subtitle.get_style_context().add_class("app-subtitle")
         header.pack_start(subtitle, False, False, 0)
-        return overlay
+        return header
 
     def build_sidebar(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -211,6 +172,7 @@ class TweakWindow(Gtk.Window):
         box.pack_start(label, False, False, 4)
 
         self.category_list = Gtk.ListBox()
+        self.category_list.get_style_context().add_class("sidebar")
         self.category_list.set_selection_mode(Gtk.SelectionMode.NONE)
 
         search = Gtk.SearchEntry()
@@ -230,47 +192,88 @@ class TweakWindow(Gtk.Window):
 
         self.summary = Gtk.Label(label="Ready.")
         self.summary.set_halign(Gtk.Align.START)
+        self.summary.set_line_wrap(True)
+        self.summary.set_max_width_chars(42)
         footer.pack_start(self.summary, True, True, 0)
 
-        refresh = Gtk.Button(label="Refresh Status")
-        refresh.connect("clicked", lambda _button: self.refresh_tweaks(preserve_desired=False))
-        footer.pack_end(refresh, False, False, 0)
-
-        apply = Gtk.Button(label="Apply Changes")
-        apply.get_style_context().add_class("suggested-action")
-        apply.connect("clicked", self.apply_changes)
-        footer.pack_end(apply, False, False, 0)
+        self.refresh = Gtk.Button(label="Refresh")
+        self.refresh.connect("clicked", lambda *_: self.refresh_tweaks())
+        footer.pack_end(self.refresh, False, False, 0)
+        self.discard = Gtk.Button(label="Discard edits")
+        self.discard.connect("clicked", lambda *_: self.refresh_tweaks(False))
+        footer.pack_end(self.discard, False, False, 0)
+        self.apply = Gtk.Button(label="Review changes")
+        self.apply.get_style_context().add_class("suggested-action")
+        self.apply.connect("clicked", self.apply_changes)
+        footer.pack_end(self.apply, False, False, 0)
         return footer
 
-    def load_tweaks(self):
-        result = run_backend("--list-tweaks")
-        if result.returncode != 0:
-            self.show_error("Unable to read tweak list.", result.stderr.strip())
-            return []
-        tweaks = []
-        for line in result.stdout.splitlines():
-            parts = line.split("\t", 4)
-            if len(parts) != 5:
-                continue
-            tweaks.append(Tweak(*parts))
-        return tweaks
+    def refresh_tweaks(self, preserve_desired=True, changes=()):
+        if self.busy:
+            return
+        self.busy = True
+        self.body.set_sensitive(False)
+        self.refresh.set_sensitive(False)
+        self.apply.set_sensitive(False)
+        self.discard.set_sensitive(False)
+        self.summary.set_text("Reading desktop settings…")
+        pending = {t.id: state for t, state in self.pending_changes()} if preserve_desired else {}
 
-    def refresh_tweaks(self, preserve_desired=True):
-        category = self.stack.get_visible_child_name()
-        had_state = bool(self.tweaks or self.selected_ids)
-        self.tweaks = self.load_tweaks()
-        valid_ids = {tweak.id for tweak in self.tweaks}
-        applied_ids = {tweak.id for tweak in self.tweaks if tweak.status == "Applied"}
-        if preserve_desired and had_state:
-            self.selected_ids.intersection_update(valid_ids)
-        else:
-            self.selected_ids = applied_ids
-        self.rebuild_pages()
-        if category in self.category_buttons:
-            self.stack.set_visible_child_name(category)
-        self.summary.set_text(f"Loaded {len(self.tweaks)} tweak options.")
+        def worker():
+            errors = []
+            try:
+                for index, (tweak, state) in enumerate(changes, 1):
+                    GLib.idle_add(self.summary.set_text, f"{index}/{len(changes)}   ·   {tweak.title}")
+                    result = run_backend("--set", tweak.id, state)
+                    if result.returncode == 130:
+                        errors.append("Cancelled. Remaining changes are still pending.")
+                        break
+                    if result.returncode:
+                        detail = result.stderr.strip() or result.stdout.strip() or "Not applied"
+                        errors.append(f"{tweak.title}: {detail[-300:]}")
+                    else:
+                        pending.pop(tweak.id, None)
+                result = run_backend("--list-tweaks")
+                rows = [line.split("\t", 4) for line in result.stdout.splitlines() if line.count("\t") == 4]
+                if result.returncode or not rows or len({row[0] for row in rows}) != len(rows):
+                    raise ValueError(result.stderr.strip() or "No valid tweak catalog returned.")
+                tweaks = [Tweak(*row) for row in rows]
+            except (OSError, ValueError) as error:
+                errors.append(str(error))
+                tweaks = None
+            GLib.idle_add(self.finish_refresh, tweaks, pending, errors)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def finish_refresh(self, tweaks, pending, errors):
+        self.busy = False
+        self.refresh.set_sensitive(True)
+        self.body.set_sensitive(True)
+        if tweaks is not None:
+            self.tweaks = tweaks
+            self.selected_ids = {t.id for t in tweaks if pending.get(t.id, "on" if self.applied(t) else "off") == "on"}
+            self.rebuild_pages()
+        self.update_summary()
+        if errors:
+            self.show_error("Check desktop changes", "\n".join(errors))
+
+    @staticmethod
+    def applied(tweak):
+        return tweak.id not in ACTIONS and tweak.status == "Applied"
+
+    def update_summary(self):
+        changes = {t.id: state for t, state in self.pending_changes()}
+        self.summary.set_text(f"{len(changes)} pending   ·   {sum(self.applied(t) for t in self.tweaks)} active")
+        self.apply.set_sensitive(bool(changes) and not self.busy)
+        self.discard.set_sensitive(bool(changes) and not self.busy)
+        for key, (row, label, original) in self.rows.items():
+            state = changes.get(key)
+            label.set_text(("Queued" if key in ACTIONS else "Enable" if state == "on" else "Reset") if state else original)
+            context = row.get_style_context()
+            (context.add_class if state else context.remove_class)("change")
 
     def rebuild_pages(self):
+        previous = self.stack.get_visible_child_name()
         self.rows.clear()
         self.switches.clear()
         self.category_buttons.clear()
@@ -302,6 +305,8 @@ class TweakWindow(Gtk.Window):
             if index == 0:
                 self.stack.set_visible_child_name(category)
 
+        if not categories:
+            self.stack.add_named(Gtk.Label(label="No matching tweaks. Try another search."), "empty")
         self.add_profiles_page()
         profile_button = Gtk.Button(label="Profiles")
         profile_button.set_halign(Gtk.Align.FILL)
@@ -313,6 +318,20 @@ class TweakWindow(Gtk.Window):
 
         self.category_list.show_all()
         self.stack.show_all()
+        if not categories:
+            self.stack.set_visible_child_name("empty")
+        elif previous in categories:
+            self.stack.set_visible_child_name(previous)
+        self.highlight_category()
+        self.update_summary()
+
+    def highlight_category(self, *_):
+        for name, button in self.category_buttons.items():
+            context = button.get_style_context()
+            if name == self.stack.get_visible_child_name():
+                context.add_class("suggested-action")
+            else:
+                context.remove_class("suggested-action")
 
     def add_category_page(self, category):
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
@@ -332,6 +351,7 @@ class TweakWindow(Gtk.Window):
         scroll = Gtk.ScrolledWindow()
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         listbox = Gtk.ListBox()
+        listbox.get_style_context().add_class("tweak-list")
         listbox.set_selection_mode(Gtk.SelectionMode.NONE)
         scroll.add(listbox)
         page.pack_start(scroll, True, True, 0)
@@ -386,6 +406,7 @@ class TweakWindow(Gtk.Window):
 
         copy = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         title = Gtk.Label(label=tweak.title)
+        title.get_style_context().add_class("choice")
         title.set_halign(Gtk.Align.START)
         title.set_line_wrap(True)
         copy.pack_start(title, False, False, 0)
@@ -404,6 +425,7 @@ class TweakWindow(Gtk.Window):
         )
         box.pack_end(status, False, False, 0)
 
+        self.rows[tweak.id] = (row, status, "Run once" if tweak.id in ACTIONS else tweak.status)
         row.add(box)
         return row
 
@@ -418,7 +440,7 @@ class TweakWindow(Gtk.Window):
 
         copy = Gtk.Label(
             label=(
-                "Profiles are saved groups of tweaks. They are stored as simple text files "
+                "Loading adds these tweaks without resetting other settings. Profiles are stored "
                 f"in {PROFILE_DIR}."
             )
         )
@@ -458,13 +480,12 @@ class TweakWindow(Gtk.Window):
         for child in self.profile_list.get_children():
             self.profile_list.remove(child)
 
-        result = run_backend("--list-profiles")
-        profiles = []
-        if result.returncode == 0:
-            for line in result.stdout.splitlines():
-                parts = line.split("\t", 1)
-                if len(parts) == 2:
-                    profiles.append(parts)
+        try:
+            profiles = [(p.stem, str(p)) for p in sorted(PROFILE_DIR.glob("*.profile"))
+                        if not p.is_symlink() and p.is_file()]
+        except OSError as error:
+            self.show_error("Cannot list profiles", str(error))
+            return
 
         if not profiles:
             row = Gtk.ListBoxRow()
@@ -505,6 +526,7 @@ class TweakWindow(Gtk.Window):
             self.selected_ids.add(tweak_id)
         else:
             self.selected_ids.discard(tweak_id)
+        self.update_summary()
 
     def show_category(self, _button, category):
         self.stack.set_visible_child_name(category)
@@ -513,7 +535,7 @@ class TweakWindow(Gtk.Window):
         changes = []
         for tweak in self.tweaks:
             desired = tweak.id in self.selected_ids
-            applied = tweak.status == "Applied"
+            applied = self.applied(tweak)
             if desired != applied:
                 changes.append((tweak, "on" if desired else "off"))
         return changes
@@ -523,25 +545,22 @@ class TweakWindow(Gtk.Window):
         if not changes:
             self.show_info("No changes", "All toggles already match the current tweak status.")
             return
-        failures = []
-        canceled = False
-        for tweak, state in changes:
-            result = run_backend("--set", tweak.id, state)
-            if result.returncode == 0:
-                continue
-            if result.returncode == 130:
-                canceled = True
-                break
-            detail = result.stderr.strip() or result.stdout.strip()
-            failures.append(f"{tweak.title}: {detail or 'No details were provided.'}")
+        lines = [("Run" if t.id in ACTIONS else "Enable" if state == "on" else "Reset") + " · " + t.title
+                 for t, state in changes]
+        if self.confirm("Apply these changes?", "\n".join(lines), "Apply"):
+            self.refresh_tweaks(changes=changes)
 
-        self.refresh_tweaks(preserve_desired=bool(canceled or failures))
-        if canceled:
-            self.show_info("Canceled", "No further changes were applied.")
-        elif failures:
-            self.show_error("Some changes failed", "\n".join(failures))
-        else:
-            self.show_info("Changes applied", f"Updated {len(changes)} tweak(s).")
+    def confirm(self, title, detail, action):
+        dialog = Gtk.Dialog(title=title, transient_for=self, modal=True)
+        dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
+        dialog.add_button(action, Gtk.ResponseType.OK)
+        scroll = Gtk.ScrolledWindow(min_content_width=400, max_content_height=360, propagate_natural_height=True)
+        scroll.add(Gtk.Label(label=detail, xalign=0, margin=18, selectable=True))
+        dialog.get_content_area().add(scroll)
+        dialog.show_all()
+        accepted = dialog.run() == Gtk.ResponseType.OK
+        dialog.destroy()
+        return accepted
 
     def save_profile(self, _button):
         selected = self.selected_tweak_ids()
@@ -566,15 +585,18 @@ class TweakWindow(Gtk.Window):
         if not name:
             self.show_error("Invalid profile name", "Profile name cannot be empty.")
             return
-        PROFILE_DIR.mkdir(parents=True, exist_ok=True)
         profile_file = PROFILE_DIR / f"{name}.profile"
-        profile_file.write_text(
-            "# RTD OEM Tweaks profile\n"
-            f"# name={name}\n"
-            + "\n".join(selected)
-            + "\n",
-            encoding="utf-8",
-        )
+        if profile_file.exists() and not self.confirm("Replace saved profile?", name, "Replace"):
+            return
+        try:
+            PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=PROFILE_DIR) as tmp:
+                stage = Path(tmp) / "selection"
+                stage.write_text(f"# RTD OEM Tweaks profile\n# name={name}\n" + "\n".join(selected) + "\n", encoding="utf-8")
+                stage.replace(profile_file)
+        except OSError as error:
+            self.show_error("Cannot save profile", str(error))
+            return
         self.refresh_profiles()
         self.show_info("Profile saved", f"Saved {name} with {len(selected)} tweak(s).")
 
@@ -590,24 +612,22 @@ class TweakWindow(Gtk.Window):
                 for line in profile_file.read_text(encoding="utf-8").splitlines()
                 if line.strip() and not line.startswith("#")
             ]
-        except OSError as error:
+        except (OSError, UnicodeError) as error:
             self.show_error("Unable to load profile", str(error))
             return
         valid_ids = {tweak.id for tweak in self.tweaks}
-        self.selected_ids = {key for key in keys if key in valid_ids}
+        if not keys or set(keys) - valid_ids:
+            self.show_error("Invalid profile", "No changes made. Check for empty or unknown tweak IDs.")
+            return False
+        # A profile is a list of enables, not a request to reset unrelated settings.
+        self.selected_ids.update(keys)
         self.rebuild_pages()
-        self.show_info(
-            "Profile loaded",
-            f"Selected {len(self.selected_ids)} tweak(s) from {name}.",
-        )
+        self.update_summary()
+        return True
 
     def apply_profile(self, _button):
-        name = self.selected_profile()
-        if not name:
-            self.show_info("No profile selected", "Select a profile first.")
-            return
-        self.load_profile(_button)
-        self.apply_changes(_button)
+        if self.load_profile(_button):
+            self.apply_changes(_button)
 
     def delete_profile(self, _button):
         name = self.selected_profile()
@@ -616,12 +636,14 @@ class TweakWindow(Gtk.Window):
             return
         profile_file = PROFILE_DIR / f"{name}.profile"
         try:
+            if not self.confirm("Delete profile?", name, "Delete"):
+                return
             profile_file.unlink()
         except OSError as error:
             self.show_error("Unable to delete profile", str(error))
             return
         self.refresh_profiles()
-        self.show_info("Profile deleted", f"Deleted profile {name}.")
+        self.summary.set_text(f"Deleted profile {name}.")
 
     def show_info(self, title, message):
         dialog = Gtk.MessageDialog(

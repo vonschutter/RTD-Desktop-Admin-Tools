@@ -10,7 +10,7 @@
 rtd-light-weight-office-games
 ```
 
-The tool uses YAD when available and falls back to Zenity. If neither dialog tool is installed, it asks for permission before using the shared RTD dependency installer. This installer requires sudo access. Without it, RTD explains the restriction and exits without prompting for credentials. Use `--auto` or `--noninteractive` to prepare launch dependencies without opening the game selector or prompting for passwords. Use `--yad` or `--zenity` to force a specific interface for testing:
+The GTK gallery shows [game artwork](GAME_ART.md) offline. Search by game or genre, select or clear visible cards and choose the install scope. Hidden selections are retained. RTD refreshes desktop menus after new installs, including partial successes. Progress dialogs use YAD or Zenity. If neither dialog tool is installed, it asks for permission before using the shared RTD dependency installer. This installer requires sudo access. Without it, RTD explains the restriction and exits without prompting for credentials. Use `--auto` or `--noninteractive` to prepare launch dependencies without opening the game selector or prompting for passwords. Use `--yad` or `--zenity` to force a specific interface for testing:
 
 ```bash
 rtd-light-weight-office-games --yad
@@ -21,7 +21,7 @@ Its YAD workflow includes branded game artwork, a welcome screen, a scope select
 
 ## Interface
 
-The default YAD interface opens with a short overview:
+The compact YAD interface opens with a short overview:
 
 ![Lightweight Office Games welcome screen](Media_files/screenshot-welcome.png)
 
@@ -61,6 +61,7 @@ The default list was curated on 2026-05-30 from Flathub's public Game collection
 ## Requirements
 
 - A graphical desktop session
+- GTK 3 and Python GObject for the gallery in the complete module; single-file launches without media use the compact selector.
 - `yad` or `zenity`
 - Network access to Flathub
 - Permission to authenticate once if Flatpak capability setup is required

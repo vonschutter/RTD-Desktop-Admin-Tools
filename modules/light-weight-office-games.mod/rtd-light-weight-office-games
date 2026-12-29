@@ -5,7 +5,7 @@
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #::::::::::::::::::::::::::::::// RTD Lightweight Office Games Installer //::::::::::::::::::::::::// Linux //::::::::
 #:: Author(s):    RTD
-#:: Version:      1.00
+#:: Version:      1.01
 #::
 #:: Purpose:      Install a curated set of lightweight board, card, tile, puzzle,
 #::               and office-friendly games from Flathub through a graphical installer.
@@ -16,14 +16,14 @@
 #::               lightweight workstation builds.
 #::
 #:: Usage:        Run the script with no arguments to open the installer.
-#::               Choose the install scope, select one or more games, then install.
+#::               Filter cards and choose scope before setup. Refresh desktop menus after installation.
 #::
 #:: Examples:
 #::               rtd-light-weight-office-games
 #::               rtd-light-weight-office-games --yad
 #::               rtd-light-weight-office-games --zenity
 #::               rtd-light-weight-office-games --auto (prerequisites only)
-#:: Dependencies: Bash, RTD Core, sudo rights, YAD or Zenity, Flatpak.
+#:: Dependencies: Bash, RTD Core, sudo rights, GTK 3/PyGObject, YAD or Zenity, Flatpak.
 #::               Confirm system changes before authentication; --auto and
 #::               --noninteractive never select games or ask for a password.
 #::
@@ -257,7 +257,7 @@ Usage:
 Launches a graphical installer for lightweight Flatpak games.
 
 Options:
-  --yad                         Use YAD dialogs. This is the preferred default.
+  --yad                         Use compact YAD dialogs instead of the gallery.
   --zenity                      Use Zenity dialogs instead of YAD.
   -h, --help                    Show this help text.
 
@@ -519,6 +519,117 @@ choose_scope() {
 	_install_scope="${selected:-user}"
 }
 
+office_games::gallery() {
+	# Pass the same catalog as the compact dialog backends. Only scope and IDs
+	# go to stdout; no package operations run in the selection window.
+	python3 -I -B - "$_media_dir" "${GAME_CATALOG[@]}" <<'PY'
+"""RunTime Data Office Games picker, launched by rtd-light-weight-office-games.
+GTK 3/PyGObject; no privileges. Select a scope and cards, or cancel without writes.
+"""
+from pathlib import Path
+import sys
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import GdkPixbuf, GLib, GObject, Gtk
+
+media = Path(sys.argv[1])
+GLib.set_prgname('rtd-light-weight-office-games')
+Gtk.IconTheme.get_default().prepend_search_path(str(media))
+window = Gtk.Dialog(title='Office Games · RunTime Data')
+window.set_icon_name(GLib.get_prgname())
+window.set_default_size(940, 680)
+header = Gtk.HeaderBar(title='Office Games', subtitle='RunTime Data  ·  Flathub collection', show_close_button=True)
+window.set_titlebar(header)
+search = Gtk.SearchEntry(placeholder_text='Search games')
+header.pack_start(search)
+scope = Gtk.ComboBoxText()
+scope.append('user', 'Just for me')
+scope.append('system', 'All users')
+scope.set_active(0)
+scope.set_tooltip_text('System-wide changes may require administrator access.')
+header.pack_end(scope)
+body = window.get_content_area()
+body.set_border_width(14)
+body.set_spacing(12)
+tools = Gtk.Box(spacing=8)
+body.pack_start(tools, False, False, 0)
+count = Gtk.Label(xalign=0)
+tools.pack_start(count, True, True, 0)
+scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+body.pack_start(scroll, True, True, 0)
+flow = Gtk.FlowBox(min_children_per_line=1, max_children_per_line=4, homogeneous=True,
+                   row_spacing=10, column_spacing=10, selection_mode=Gtk.SelectionMode.NONE,
+                   valign=Gtk.Align.START)
+scroll.add(flow)
+window.add_button('Cancel', Gtk.ResponseType.CANCEL)
+install = window.add_button('Install selected', Gtk.ResponseType.OK)
+install.get_style_context().add_class('suggested-action')
+cards = {}
+
+def update(*_):
+    selected = sum(check.get_active() for check, _ in cards.values())
+    shown = sum(child.get_child_visible() for child in flow.get_children())
+    count.set_text(f'{selected} selected   ·   {shown} shown' if shown else f'No matches   ·   {selected} selected')
+    install.set_sensitive(selected > 0)
+
+def picture(path, width, height):
+    try:
+        return Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), width, height, True))
+    except GLib.Error:
+        return Gtk.Image.new_from_icon_name('image-missing', Gtk.IconSize.DIALOG)
+
+for row in sys.argv[2:]:
+    app, name, category, _, _, summary = row.split('|')
+    card = Gtk.CheckButton()
+    card.set_mode(False)
+    card.set_active(True)
+    card.set_tooltip_text(summary)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, border_width=10)
+    card.add(box)
+    screen = picture(media / 'games' / (app + '-screen.png'), 224, 124)
+    screen.set_size_request(224, 124)
+    box.pack_start(screen, False, False, 0)
+    line = Gtk.Box(spacing=10)
+    line.pack_start(picture(media / 'games' / (app + '-icon.png'), 38, 38), False, False, 0)
+    label = Gtk.Label(xalign=0)
+    label.set_markup('<b>' + GLib.markup_escape_text(name) + '</b>\n<small>' + GLib.markup_escape_text(category) + '</small>')
+    line.pack_start(label, True, True, 0)
+    tick = Gtk.Image.new_from_icon_name('object-select-symbolic', Gtk.IconSize.BUTTON)
+    card.bind_property('active', tick, 'visible', GObject.BindingFlags.SYNC_CREATE)
+    line.pack_end(tick, False, False, 0)
+    box.pack_start(line, False, False, 0)
+    cards[app] = (card, row.casefold())
+    card.connect('toggled', update)
+    flow.add(card)
+
+def filter_games(*_):
+    flow.invalidate_filter()
+    update()
+
+def choose(_button, value):
+    for card, _ in cards.values():
+        if card.get_parent().get_child_visible():
+            card.set_active(value)
+
+for title, value in [('Select shown', True), ('Clear shown', False)]:
+    button = Gtk.Button(label=title)
+    button.connect('clicked', choose, value)
+    tools.pack_start(button, False, False, 0)
+terms = {card: text for card, text in cards.values()}
+flow.set_filter_func(lambda child: search.get_text().strip().casefold() in terms[child.get_child()])
+search.connect('search-changed', filter_games)
+window.show_all()
+update()
+if window.run() != Gtk.ResponseType.OK:
+    sys.exit(130)
+print(scope.get_active_id())
+for app, (card, _) in cards.items():
+    if card.get_active():
+        print(app)
+PY
+}
+
 select_games() {
 	local selected row app_id name type installs favorites summary
 	local -a ui_rows=()
@@ -658,6 +769,10 @@ build_install_summary() {
 
 	[[ -n "$_install_summary_file" ]] && rm -f -- "$_install_summary_file"
 	_install_summary_file=""
+	if (( installed > 0 )); then
+		software::refresh_flatpak_desktop_registration --menus-only ||
+			write_warning "Games installed. Sign out and back in if shortcuts are missing."
+	fi
 	_install_summary="<b>${heading}</b>\n\nScope: ${_install_scope}\nSelected: ${_selected_game_count}\nInstalled: ${installed}\nAlready available: ${already_installed}\nFailed: ${failed}"
 	[[ -n "$failed_names" ]] && _install_summary+="\n\nFailed games: ${failed_names}"
 }
@@ -670,7 +785,7 @@ build_install_summary() {
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
 main() {
-	local selected_games select_status install_status
+	local selected_games="" select_status install_status selection
 	# Handle public options and the internal elevated setup modes first.
 	parse_args "$@" || exit $?
 	if ((_show_help)); then
@@ -689,7 +804,10 @@ main() {
 		exit 1
 	fi
 	if rtd_ui::unattended; then
-		software::desktop_require "$_title" "${_requested_ui_tool:-dialog-ui}" flatpak
+		software::desktop_require "$_title" "${_requested_ui_tool:-dialog-ui}" flatpak || exit $?
+		if [[ -z $_requested_ui_tool && -d $_media_dir/games ]]; then
+			software::desktop_require "$_title" gtk3-python
+		fi
 		exit $?
 	fi
 	# Logging is useful for diagnostics, but a logging failure must not block the installer.
@@ -710,7 +828,17 @@ main() {
 	# Start the interactive workflow after elevated helper invocations have been handled.
 	write_information "Starting ${_scriptname}; log file: ${_LOGFILE:-unavailable}"
 	detect_ui_tool || exit $?
-	show_welcome || exit 0
+	if [[ -z $_requested_ui_tool && -d $_media_dir/games ]]; then
+		software::desktop_require "$_title" gtk3-python || exit $?
+		selection=$(office_games::gallery)
+		case $? in
+			0) _install_scope=${selection%%$'\n'*}; selected_games=${selection#*$'\n'} ;;
+			130) exit 0 ;;
+			*) ui_message error "$_title" "Cannot open the game gallery. Try --yad or --zenity."; exit 1 ;;
+		esac
+	else
+		show_welcome || exit 0
+	fi
 	ensure_flatpak_capability_for_installer
 	case $? in
 		0)
@@ -725,28 +853,30 @@ main() {
 			;;
 	esac
 	# Collect the install scope and selected games before starting any application installs.
-	choose_scope || {
-		ui_message info "$_title" "<b>Installation canceled</b>\n\nNo games were installed."
-		exit 0
-	}
-	selected_games="$(select_games)"
-	select_status=$?
-	case "$select_status" in
-		0)
-			;;
-		1)
+	if [[ -z $selected_games ]]; then
+		choose_scope || {
 			ui_message info "$_title" "<b>Installation canceled</b>\n\nNo games were installed."
 			exit 0
-			;;
-		2)
-			ui_message warning "$_title" "<b>No games selected</b>\n\nSelect at least one game to start an installation."
-			exit 0
-			;;
-		*)
-			ui_message error "$_title" "The game selection dialog failed."
-			exit 1
-			;;
-	esac
+		}
+		selected_games="$(select_games)"
+		select_status=$?
+		case "$select_status" in
+			0)
+				;;
+			1)
+				ui_message info "$_title" "<b>Installation canceled</b>\n\nNo games were installed."
+				exit 0
+				;;
+			2)
+				ui_message warning "$_title" "<b>No games selected</b>\n\nSelect at least one game to start an installation."
+				exit 0
+				;;
+			*)
+				ui_message error "$_title" "The game selection dialog failed."
+				exit 1
+				;;
+		esac
+	fi
 	# Install each selected Flatpak and present a summary that distinguishes cancellation from failure.
 	write_information "Installing selected games for scope: ${_install_scope}"
 	if install_games "$selected_games"; then

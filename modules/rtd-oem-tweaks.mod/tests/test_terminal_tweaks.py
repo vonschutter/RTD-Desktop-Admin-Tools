@@ -5,6 +5,7 @@ Requires Bash and Python 3. Private stand-ins replace authorization, package
 installation and Theme Studio so unattended tests never touch user settings.
 """
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -52,6 +53,58 @@ rtd_login::terminal_motd() { echo "greeting $1"; }
                                 capture_output=True, text=True, timeout=5)
         self.assertEqual(result.returncode, code, result.stderr)
         self.assertEqual(result.stdout.splitlines(), expected)
+
+    @unittest.skipUnless(os.getenv('DISPLAY') or os.getenv('WAYLAND_DISPLAY'), 'needs a display')
+    def test_gtk_queue_survives_search_and_partial_failure(self):
+        # Keep the real GTK event loop but stub all desktop operations.
+        code = """
+import runpy, subprocess, sys
+app = runpy.run_path(sys.argv[1], run_name="tweaks")
+from gi.repository import GLib
+window = app["TweakWindow"]
+calls = []
+def backend(*args):
+    calls.append(args)
+    if args[0] == "--list-tweaks":
+        rows = ["one", "two", "reload_shell"]
+        text = "".join(f"{key}\\tTest\\tNot applied\\t{key}\\tDetails\\n" for key in rows)
+        return subprocess.CompletedProcess(args, 0, text, "")
+    return subprocess.CompletedProcess(args, int(args[1] == "two"), "", "fixture error")
+window.refresh_tweaks.__globals__["run_backend"] = backend
+w = window()
+def drain():
+    while w.busy:
+        GLib.MainContext.default().iteration(True)
+drain()
+assert not w.apply.get_sensitive()
+w.switches["one"].set_active(True)
+w.switches["two"].set_active(True)
+w.search_text = "no matches"
+w.rebuild_pages()
+assert w.stack.get_visible_child_name() == "empty"
+assert len(w.pending_changes()) == 2
+w.confirm = lambda *_: True
+errors = []
+w.show_error = lambda *args: errors.append(args)
+w.apply_changes(None)
+drain()
+assert len(errors) == 1 and "fixture error" in errors[0][1]
+assert [t.id for t, _ in w.pending_changes()] == ["two"]
+assert calls.count(("--list-tweaks",)) == 2
+"""
+        subprocess.run(["python3", "-B", "-c", code, BACKEND.with_name("rtd-oem-tweaks-gtk.py")],
+                       check=True, timeout=15, env=dict(os.environ, XDG_CONFIG_HOME=str(self.home)))
+
+    def test_invalid_batch_cannot_partially_apply(self):
+        self.check('write_error() { :; }; apply_tweaks_cli motd unknown', [], 64)
+
+    def test_profile_validation_and_unterminated_last_line(self):
+        profile = self.home / "demo.profile"
+        profile.write_text("motd\nunknown")
+        cmd = 'PROFILE_DIR=$HOME; write_error() { :; }; apply_profile_cli demo'
+        self.check(cmd, [], 64)
+        profile.write_text("# test\nmotd")
+        self.check(cmd, ["greeting on"])
 
     def test_greeting_is_independent_of_theme_studio(self):
         self.check("set_tweak_state_cli motd on; set_tweak_state_cli motd off",
