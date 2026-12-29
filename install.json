@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "prefix": "docs/desktop",
+  "mounts": {
+    "core": "core",
+    "modules": "modules",
+    "modules/README.md": "docs/desktop/modules/README.md",
+    "wallpaper": "wallpaper",
+    "docs": "docs/desktop"
+  },
+  "required": ["modules/rtd-oem-tweaks.mod/tools.json"],
+  "commands": ["rtd-oem-tweaks"]
+}

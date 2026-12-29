@@ -2,6 +2,8 @@
 
 [Task guide](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/USE_CASES.md) · [Maintenance](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/MAINTENANCE.md) · [Troubleshooting](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/TROUBLESHOOTING.md)
 
+Desktop Admin and Theme Studio are independent Setup choices. Select both for all tasks below. Desktop Tweaks uses Core’s GNOME functions; Studio and its icon packs, backgrounds and layout dependencies come from [RTD Themes](https://github.com/vonschutter/RTD-Themes).
+
 ## Configure a fresh Linux workstation
 
 Run `rtd-oem-bundle-manager` or open **RTD → RTD Software Bundles**. Use **Esc** for a window or **F11** to toggle full screen. On the left, **1/4** means one of four applications is installed for the system.
