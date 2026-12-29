@@ -13,6 +13,7 @@ It exposes useful GNOME tweak functions from `core/_rtd_library`, including:
 - Nautilus and Overview application category tuning (`configure_nautilus`, `organize_overlay_menu`)
 - Extension and panel/dock tuning (`set_basic_extensions_enabled`, `configure_dash_to_dock`, `configure_dash_to_panel`)
 - Terminal and Tilix preferences (`set_tilix_ui_tweaks_for_user`, `_apply_terminal_preferences`)
+- An optional greeting and a separate RTD prompt and terminal theme
 - Theme maintenance helpers (`_reset_ui_theme_settings`, `_reload_shell_theme`, `ensure_window_buttons_visible`, `_apply_gtk4_theme`)
 - Startup sound control (`set_startup_sound`)
 
@@ -51,6 +52,24 @@ Apply selected tweaks from the command line:
 
 ```bash
 rtd-oem-tweaks --apply app_folders battery_percent clock_details
+```
+
+## Terminal greeting and theme
+
+Open **Terminal**, switch on either or both options, then choose **Apply Changes**. Open a new terminal to see the result. Run as your normal GNOME user, not with sudo.
+
+![Terminal controls in OEM Tweaks](Media_files/Terminal.png)
+
+- **Show a message of the day (MOTD)** displays the system message from `/etc/motd` if present, plus a random RTD quote before the first interactive Bash or Zsh prompt. It does not change your prompt, the system MOTD, SSH server settings or other accounts. Nested shells, scripts and accounts with `~/.hushlogin` stay quiet. Customize the quotes in `~/.config/rtd/kens_quotes.txt` (or your XDG configuration directory), one per line.
+- **Use the RTD prompt and terminal theme** asks [Theme Studio](https://github.com/vonschutter/RTD-Themes/tree/main/modules/Theme-Studio#terminal) to apply GNOME Dark and Starship **Titus Rounded**. On a supported native profile it also selects DroidSansM Nerd Font at 10 pt. Other terminals use shell colors; select a Nerd Font in the terminal if needed. If Studio is missing, review the offer to install it through Setup. System changes require administrator authorization; the appearance belongs to this account.
+
+The switches are independent. Turning the greeting off removes the managed block, not your quote file. Turning the theme off restores its previous settings if you haven't since changed the preset or applied a different terminal look. If a startup file is a symlink or a managed block is malformed, inspect it before trying again.
+
+```bash
+# Enable both, or set just one switch using on or off
+rtd-oem-tweaks --apply motd terminal_theme
+rtd-oem-tweaks --set motd off
+rtd-oem-tweaks --set terminal_theme off
 ```
 
 ## Profiles

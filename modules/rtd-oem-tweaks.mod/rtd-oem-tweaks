@@ -5,7 +5,7 @@
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #:::::::::::::::::::::::::::::::::::::::// RTD OEM GNOME Tweaks //::::::::::::::::::::::::::::::::::::// Linux //::::::::
 #:: Author(s):    RTD
-#:: Version:      1.13
+#:: Version:      1.14
 #::
 #:: Purpose:      Apply a curated set of GNOME desktop tweaks from the RTD library
 #::               through a checklist-style GUI.
@@ -21,9 +21,13 @@
 #:: Examples:
 #::               rtd-oem-tweaks
 #::               rtd-oem-tweaks --status
+#::               rtd-oem-tweaks --set motd on
+#::               rtd-oem-tweaks --set terminal_theme on
 #::               rtd-oem-tweaks --auto (prepare launch dependencies only)
 #:: Dependencies: RTD Core, GNOME, GSettings, GTK 3 or Zenity. Only approved
 #::               host repairs require elevation; --noninteractive never prompts.
+#::               Core manages the user greeting; Theme Studio owns the optional
+#::               terminal preset. Open a new shell after changing either switch.
 #::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
@@ -45,7 +49,7 @@ fi
 #::::::::::::::                                          ::::::::::::::::::::::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
-VERSION="1.13"
+VERSION="1.14"
 PUBLICATION="RTD OEM Tweaks"
 LAST_TWEAK_LABEL=""
 DEFAULT_BUTTON_LAYOUT="appmenu:minimize,maximize,close"
@@ -77,6 +81,8 @@ declare -a MENU_KEYS=(
 	"font_smoothing"
 	"tilix"
 	"terminal"
+	"motd"
+	"terminal_theme"
 	"dock"
 	"panel"
 	"buttons_custom"
@@ -109,6 +115,8 @@ declare -A MENU_CATEGORY=(
 	["font_smoothing"]="Fonts"
 	["tilix"]="Terminal"
 	["terminal"]="Terminal"
+	["motd"]="Terminal"
+	["terminal_theme"]="Terminal"
 	["dock"]="Dock"
 	["panel"]="Panel"
 	["buttons_custom"]="Advanced"
@@ -145,6 +153,8 @@ declare -A MENU_TEXT=(
 	["font_smoothing"]="Apply improved GNOME font smoothing"
 	["tilix"]="Configure Tilix defaults"
 	["terminal"]="Configure GNOME Terminal profiles"
+	["motd"]="Show a message of the day (MOTD)"
+	["terminal_theme"]="Use the RTD prompt and terminal theme"
 	["dock"]="Configure Dash-to-Dock defaults"
 	["panel"]="Configure Dash-to-Panel defaults"
 	["buttons_custom"]="Set custom window button layout"
@@ -178,6 +188,8 @@ declare -A MENU_DESCRIPTION=(
 	["font_smoothing"]="Sets hinting, antialiasing, and RGB subpixel order."
 	["tilix"]="Applies the RTD Tilix configuration and profile import."
 	["terminal"]="Applies consistent GNOME Terminal profile defaults."
+	["motd"]="Show the system message and an RTD quote before the first Bash or Zsh prompt."
+	["terminal_theme"]="Apply GNOME Dark and Titus Rounded with Theme Studio. Turn off to restore the previous settings."
 	["dock"]="Applies RTD Dash-to-Dock layout and indicator defaults."
 	["panel"]="Applies RTD Dash-to-Panel layout and indicator defaults."
 	["buttons_custom"]="Prompts for a custom GNOME button-layout string."
@@ -379,6 +391,58 @@ dconf_key_unset() {
 
 	command -v dconf >/dev/null 2>&1 || return 1
 	[[ -z "$(dconf read "${key_path}" 2>/dev/null)" ]]
+}
+
+# Prefer the managed installation, but also support standalone Theme Studio.
+terminal_studio() {
+	local managed="$SCRIPT_DIR/../Theme-Studio/rtd-theme-studio"
+	if [[ -x $managed ]]; then
+		printf '%s\n' "$managed"
+	else
+		type -P rtd-theme-studio
+	fi
+}
+
+# Theme Studio owns the palette, Starship, fonts, status and recovery journal.
+# Only a requested change can prompt for repairs; displaying the list cannot.
+terminal_theme() {
+	local action=$1 studio status="" probe=127 rc
+	studio=$(terminal_studio)
+	if [[ -n $studio ]]; then
+		status=$("$studio" oem-terminal status 2>/dev/null)
+		probe=$?
+	fi
+
+	case $action in
+		status) [[ $status == on ]]; return ;;
+		on|off) [[ $status != "$action" ]] || return 0 ;;
+		*) return 2 ;;
+	esac
+
+	case $probe in
+		0) ;;
+		2|127)
+			# Missing command/runtime or an older Studio without this preset.
+			local question="Install or update Theme Studio through RTD Setup? This refreshes the selected system components and requires administrator access. The terminal preset affects only your account."
+			rtd_ui::desktop_prompt question "$PUBLICATION" "$question" || return 130
+			rtd_ui::during_repair "$PUBLICATION" "Preparing Theme Studio…" oem::deploy_themes || return 1
+			if ! studio=$(terminal_studio) || ! "$studio" oem-terminal status >/dev/null; then
+				echo "Theme Studio did not pass its terminal check. Run rtd-self-update and retry." >&2
+				return 1
+			fi
+			;;
+		*)
+			# A user settings error needs its own diagnostic, not a reinstall.
+			"$studio" oem-terminal status >&2
+			return 1
+			;;
+	esac
+
+	"$studio" oem-terminal "$action"
+	rc=$?
+	# The Tweaks frontends use 130 for cancellation; Studio also returns 125.
+	if (( rc == 125 )); then return 130; fi
+	return "$rc"
 }
 
 terminal_profiles() {
@@ -609,6 +673,12 @@ tweak_is_applied() {
 			gsettings_value_is com.gexperts.Tilix.Settings bold-is-bright "true" &&
 			tilix_terminal_defaults_applied &&
 			[[ -f "${HOME}/.config/rtd/gconf-tilix-settings.ini" ]]
+		;;
+	motd)
+		rtd_login::terminal_motd status
+		;;
+	terminal_theme)
+		terminal_theme status
 		;;
 	terminal)
 		terminal_preferences_applied
@@ -1180,6 +1250,12 @@ reset_tweak() {
 			reset_terminal_profile "$(terminal_profile_schema "${uuid}")"
 		done
 		;;
+	motd)
+		run_function_checked rtd_login::terminal_motd off
+		;;
+	terminal_theme)
+		terminal_theme off
+		;;
 	terminal)
 		profiles="$(terminal_profiles)"
 		for uuid in ${profiles}; do
@@ -1309,6 +1385,12 @@ execute_tweak() {
 			;;
 		tilix)
 			func="gnome::set_tilix_ui_tweaks_for_user"
+			;;
+		motd)
+			run_function_checked rtd_login::terminal_motd on
+			;;
+		terminal_theme)
+			terminal_theme on
 			;;
 		terminal)
 			func="gnome::_apply_terminal_preferences"
@@ -1631,6 +1713,7 @@ Usage:
 Description:
   Open the RTD OEM GNOME tweaks selector and apply one or more desktop tweaks.
   Profiles are stored under ${PROFILE_DIR}.
+  Terminal: --set motd on|off or --set terminal_theme on|off (run without sudo).
 EOF
 		exit 0
 	fi

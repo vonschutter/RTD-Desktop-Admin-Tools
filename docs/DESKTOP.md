@@ -42,6 +42,8 @@ Run these commands **as the logged-in GNOME user**, not with sudo. For KDE, use 
 
 ![OEM Tweaks showing categories, individual controls and Apply Changes](../modules/rtd-oem-tweaks.mod/Media_files/Screenshot.png)
 
+For a greeting without a new prompt, open **Terminal → Show a message of the day (MOTD)**. To change the prompt and colors too, enable **Use the RTD prompt and terminal theme**. Choose **Apply Changes** and open a new terminal. The [terminal controls](../modules/rtd-oem-tweaks.mod/README.md#terminal-greeting-and-theme) can also be used separately from the command line.
+
 ## Try a look and revert it
 
 Use [RTD Theme Studio](https://github.com/vonschutter/RTD-Themes/tree/main/modules/Theme-Studio) to apply a desktop layout with **OS Look** or change colors and wallpaper with **Plus!**.

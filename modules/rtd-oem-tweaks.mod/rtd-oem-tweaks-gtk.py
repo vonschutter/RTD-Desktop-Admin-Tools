@@ -4,7 +4,7 @@
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #::::::::::::::::::::::::::::::::::::// RTD OEM GNOME Tweaks GTK Frontend //::::::::::::::::::::::// Linux //:::::::::
 #:: Author(s):    RTD
-#:: Version:      1.13
+#:: Version:      1.14
 #::
 #:: Purpose:      Provide a GTK frontend for the RTD OEM GNOME Tweaks backend.
 #::               It displays available tweaks, profiles, and status in a desktop GUI.
@@ -19,6 +19,8 @@
 #:: Examples:
 #::               rtd-oem-tweaks-gtk.py
 #::               ./rtd-oem-tweaks-gtk.py
+#:: Dependencies: Python 3, GTK 3 and the Bash backend. Interactive, no sudo.
+#::               Review package prompts before making changes to this account.
 #::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
@@ -33,6 +35,7 @@ try:
     import gi
 
     gi.require_version("Gtk", "3.0")
+    gi.require_version("GdkPixbuf", "2.0")
     from gi.repository import GdkPixbuf, GLib, Gtk
 except (ImportError, ValueError) as error:
     raise SystemExit(
@@ -214,7 +217,11 @@ class TweakWindow(Gtk.Window):
         search.set_placeholder_text("Search tweaks")
         search.connect("search-changed", self.on_search_changed)
         box.pack_start(search, False, False, 6)
-        box.pack_start(self.category_list, True, True, 0)
+        # Keep Apply Changes reachable even on a short VM console.
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroll.add(self.category_list)
+        box.pack_start(scroll, True, True, 0)
         return box
 
     def build_footer(self):
@@ -249,6 +256,7 @@ class TweakWindow(Gtk.Window):
         return tweaks
 
     def refresh_tweaks(self, preserve_desired=True):
+        category = self.stack.get_visible_child_name()
         had_state = bool(self.tweaks or self.selected_ids)
         self.tweaks = self.load_tweaks()
         valid_ids = {tweak.id for tweak in self.tweaks}
@@ -258,6 +266,8 @@ class TweakWindow(Gtk.Window):
         else:
             self.selected_ids = applied_ids
         self.rebuild_pages()
+        if category in self.category_buttons:
+            self.stack.set_visible_child_name(category)
         self.summary.set_text(f"Loaded {len(self.tweaks)} tweak options.")
 
     def rebuild_pages(self):
@@ -355,7 +365,7 @@ class TweakWindow(Gtk.Window):
             "Power": "Laptop and workstation power behavior.",
             "Panel": "Top bar, clock, battery, and panel defaults.",
             "Fonts": "Text rendering and smoothing.",
-            "Terminal": "Terminal and Tilix defaults.",
+            "Terminal": "Choose a greeting and prompt independently. Open a new terminal to see changes.",
             "Dock": "Dock positioning, indicators, and behavior.",
             "Startup": "Login sound behavior.",
             "Advanced": "Special-purpose maintenance and custom values.",
@@ -525,7 +535,7 @@ class TweakWindow(Gtk.Window):
             detail = result.stderr.strip() or result.stdout.strip()
             failures.append(f"{tweak.title}: {detail or 'No details were provided.'}")
 
-        self.refresh_tweaks(preserve_desired=False)
+        self.refresh_tweaks(preserve_desired=bool(canceled or failures))
         if canceled:
             self.show_info("Canceled", "No further changes were applied.")
         elif failures:
