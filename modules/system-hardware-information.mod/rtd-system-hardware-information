@@ -69,7 +69,9 @@ fi
 
 
 
-YAD_OPTIONS="--window-icon='dialog-information' --name=RTD-Sysinfo"
+_icon="$(dirname "$(readlink -f -- "${BASH_SOURCE[0]}")")/Media_files/rtd-system-hardware-information.svg"
+_yad_identity=(--class=rtd-system-hardware-information)
+if [[ -r $_icon ]]; then _yad_identity+=(--window-icon="$_icon"); fi
 KEY=$RANDOM
 _dependencies="yad acpi pciutils"
 
@@ -165,7 +167,7 @@ rtd::bootstrap_library() {
 show_mod_info () 
 {
 	TXT="\\n<span face='Monospace'>$(modinfo $1 | sed 's/&/\&amp;/g;s/</\&lt;/g;s/>/\&gt;/g')</span>"
-	yad --title="Module information" --button="Close" --width="800" --height="600" \
+	yad "${_yad_identity[@]}" --title="Module information" --button="Close" --width="800" --height="600" \
 		--posx=100 --posy=100 \
 		--timeout=60 --timeout-indicator=top \
 		--fixed \
@@ -238,7 +240,7 @@ run::show_UI ()
 	TXT+=$"\\tKernel: $(uname -sr)\\n\\n"
 	TXT+="\\t<i>$(uptime)</i>"
 
-	yad --notebook --width=800 --height=600 --title=$"System information" --text="$TXT" --button="Close" \
+	yad "${_yad_identity[@]}" --notebook --width=800 --height=600 --title=$"System information" --text="$TXT" --button="Close" \
 	--key=$KEY --tab=$"Overview" --tab=$"CPU" --tab=$"Memory" --tab=$"Disks" --tab=$"PCI" --tab=$"Modules" \
 	--tab=$"Battery" --tab=$"Sensors" --active-tab=${1:-1}
 

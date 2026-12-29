@@ -2,7 +2,7 @@
   "rtd-oem-tweaks": {
     "name": "RTD Desktop Tweaks",
     "args": [],
-    "icon": "preferences-desktop",
+    "icon": "Media_files/rtd-oem-tweaks.svg",
     "only": "GNOME;",
     "requires": "rtd-oem-tweaks-gtk.py"
   }

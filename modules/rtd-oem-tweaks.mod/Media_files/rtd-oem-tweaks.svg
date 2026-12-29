@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+  <title>RTD Desktop Tweaks</title>
+  <defs>
+    <linearGradient id="purple" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#ad8cff"/>
+      <stop offset="0.5" stop-color="#7954e8"/>
+      <stop offset="1" stop-color="#4935ae"/>
+    </linearGradient>
+  </defs>
+  <path fill="#785fc4" stroke="#372268" stroke-width="4" d="M50 89H78L82 108H46Z"/>
+  <rect x="33" y="106" width="62" height="10" rx="5" fill="#c9bbff" stroke="#372268" stroke-width="4"/>
+  <rect x="7" y="15" width="114" height="80" rx="13" fill="url(#purple)" stroke="#372268" stroke-width="4"/>
+  <path fill="none" stroke="#d7c6ff" stroke-width="3" d="M20 21H106"/>
+  <path fill="none" stroke="#372268" stroke-width="8" d="M26 36H102"/>
+  <path fill="none" stroke="#f3edff" stroke-width="5" d="M26 36H45"/>
+  <circle cx="45" cy="36" r="10" fill="#68ffcd" stroke="#372268" stroke-width="3.5"/>
+  <path fill="none" stroke="#fff" stroke-width="2.5" d="M42 32h4"/>
+  <path fill="none" stroke="#372268" stroke-width="8" d="M26 56H102"/>
+  <path fill="none" stroke="#f3edff" stroke-width="5" d="M26 56H83"/>
+  <circle cx="83" cy="56" r="10" fill="#ffcb5c" stroke="#372268" stroke-width="3.5"/>
+  <path fill="none" stroke="#fff" stroke-width="2.5" d="M80 52h4"/>
+  <path fill="none" stroke="#372268" stroke-width="8" d="M26 76H102"/>
+  <path fill="none" stroke="#f3edff" stroke-width="5" d="M26 76H57"/>
+  <circle cx="57" cy="76" r="10" fill="#ff91b3" stroke="#372268" stroke-width="3.5"/>
+  <path fill="none" stroke="#fff" stroke-width="2.5" d="M54 72h4"/>
+</svg>

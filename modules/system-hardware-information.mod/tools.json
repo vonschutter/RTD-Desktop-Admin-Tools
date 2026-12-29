@@ -2,6 +2,6 @@
   "rtd-system-hardware-information": {
     "name": "RTD Hardware Information",
     "args": [],
-    "icon": "applications-system"
+    "icon": "Media_files/rtd-system-hardware-information.svg"
   }
 }

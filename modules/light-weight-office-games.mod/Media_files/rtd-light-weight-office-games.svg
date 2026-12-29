@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+  <title>RTD Office Games</title>
+  <defs>
+    <linearGradient id="coral" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#ff9b73"/>
+      <stop offset="0.5" stop-color="#ff5a63"/>
+      <stop offset="1" stop-color="#db325b"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" stroke="#712440" stroke-width="8" d="M64 46V30C64 8 89 23 89 9"/>
+  <path fill="url(#coral)" stroke="#712440" stroke-width="4" d="M13 65Q18 32 38 32H90Q111 32 115 65L121 94C124 115 103 119 92 105L79 89H49L36 105C25 119 4 115 7 94Z"/>
+  <path fill="none" stroke="#ffc29d" stroke-width="4" d="M23 51Q28 39 40 39H88"/>
+  <path fill="#fff7db" stroke="#712440" stroke-width="3" d="M30 50H42V60H52V72H42V82H30V72H20V60H30Z"/>
+  <circle cx="97" cy="57" r="9" fill="#ffe367" stroke="#712440" stroke-width="3"/>
+  <circle cx="80" cy="73" r="9" fill="#83fbce" stroke="#712440" stroke-width="3"/>
+  <path fill="none" stroke="#912445" stroke-width="5" d="M58 49H70"/>
+</svg>

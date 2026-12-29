@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+  <title>RTD System Console</title>
+  <defs>
+    <linearGradient id="case" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#899cb4"/>
+      <stop offset="0.5" stop-color="#4c617a"/>
+      <stop offset="1" stop-color="#304356"/>
+    </linearGradient>
+    <linearGradient id="screen" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#203548"/>
+      <stop offset="1" stop-color="#091928"/>
+    </linearGradient>
+  </defs>
+  <rect x="7" y="17" width="114" height="95" rx="14" fill="url(#case)" stroke="#182332" stroke-width="4"/>
+  <rect x="14" y="39" width="100" height="65" rx="7" fill="url(#screen)" stroke="#182332" stroke-width="3"/>
+  <circle cx="23" cy="29" r="4" fill="#ff8074"/>
+  <circle cx="36" cy="29" r="4" fill="#ffcf68"/>
+  <circle cx="49" cy="29" r="4" fill="#59e8ad"/>
+  <rect x="10" y="20" width="108" height="89" rx="11" fill="none" stroke="#9eafbf" stroke-width="2"/>
+  <path fill="none" stroke="#74ffc3" stroke-width="8" d="M32 56 50 71 32 86M62 86H90"/>
+</svg>

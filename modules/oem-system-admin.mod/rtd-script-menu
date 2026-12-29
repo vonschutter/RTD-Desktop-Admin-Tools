@@ -74,14 +74,20 @@ for link in /usr/local/bin/rtd-*; do
     [[ $(readlink -f -- "$link") == /opt/rtd/modules/* ]] || continue
     commands+=("${link##*/}")
 done
-_run=$(zenity --list --title "RTD Tools" --text "Select a command" --column "Command" --width=800 --height=600 "${commands[@]}") || exit 0
+# GTK 4 Zenity has no window-icon option for list dialogs.
+icon="$(dirname "$(readlink -f -- "${BASH_SOURCE[0]}")")/Media_files/rtd-script-menu.svg"
+identity=()
+if [[ -r $icon ]] && zenity --help-all 2>/dev/null | grep -q -- '--window-icon'; then
+    identity=(--window-icon="$icon")
+fi
+_run=$(zenity "${identity[@]}" --list --title "RTD Tools" --text "Select a command" --column "Command" --width=800 --height=600 "${commands[@]}") || exit 0
 for cmd in "${commands[@]}"; do
     if [[ $cmd == "$_run" ]]; then
         for terminal in x-terminal-emulator konsole xterm; do
             if command -v "$terminal" >/dev/null; then exec "$terminal" -e "/usr/local/bin/$cmd"; fi
         done
         if command -v gnome-terminal >/dev/null; then exec gnome-terminal -- "/usr/local/bin/$cmd"; fi
-        zenity --error --text="No supported terminal emulator is installed."
+        zenity "${identity[@]}" --error --text="No supported terminal emulator is installed."
         exit 1
     fi
 done

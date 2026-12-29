@@ -3,12 +3,12 @@
   "rtd-script-menu": {
     "name": "RTD Script Menu",
     "args": [],
-    "icon": "system-run"
+    "icon": "Media_files/rtd-script-menu.svg"
   },
   "rtd-tracker-force-update": {},
   "rtd-xterm-sysconsole": {
     "name": "RTD System Console",
     "args": [],
-    "icon": "utilities-terminal"
+    "icon": "Media_files/rtd-xterm-sysconsole.svg"
   }
 }

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+  <title>RTD Hardware Information</title>
+  <defs>
+    <linearGradient id="teal" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#8cffff"/>
+      <stop offset="0.5" stop-color="#09bcd3"/>
+      <stop offset="1" stop-color="#0382a7"/>
+    </linearGradient>
+    <linearGradient id="die" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#196481"/>
+      <stop offset="1" stop-color="#102c5d"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" stroke="#103f55" stroke-width="10" d="M31 9V119M9 31H119"/>
+  <path fill="none" stroke="#98e9f4" stroke-width="5" d="M31 9V119M9 31H119"/>
+  <path fill="none" stroke="#103f55" stroke-width="10" d="M47 9V119M9 47H119"/>
+  <path fill="none" stroke="#98e9f4" stroke-width="5" d="M47 9V119M9 47H119"/>
+  <path fill="none" stroke="#103f55" stroke-width="10" d="M64 9V119M9 64H119"/>
+  <path fill="none" stroke="#98e9f4" stroke-width="5" d="M64 9V119M9 64H119"/>
+  <path fill="none" stroke="#103f55" stroke-width="10" d="M81 9V119M9 81H119"/>
+  <path fill="none" stroke="#98e9f4" stroke-width="5" d="M81 9V119M9 81H119"/>
+  <path fill="none" stroke="#103f55" stroke-width="10" d="M97 9V119M9 97H119"/>
+  <path fill="none" stroke="#98e9f4" stroke-width="5" d="M97 9V119M9 97H119"/>
+  <rect x="19" y="19" width="90" height="90" rx="13" fill="url(#teal)" stroke="#103f55" stroke-width="4"/>
+  <rect x="33" y="33" width="62" height="62" rx="9" fill="url(#die)" stroke="#103f55" stroke-width="4"/>
+  <circle cx="27" cy="27" r="3" fill="#ecffff"/>
+  <rect x="41" y="41" width="20" height="20" rx="3" fill="#8efff5"/>
+  <rect x="67" y="41" width="20" height="20" rx="3" fill="#44d0fc"/>
+  <rect x="41" y="67" width="20" height="20" rx="3" fill="#32c5ed"/>
+  <rect x="67" y="67" width="20" height="20" rx="3" fill="#7df6ff"/>
+</svg>

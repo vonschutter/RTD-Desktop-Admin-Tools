@@ -22,7 +22,7 @@
 #::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
-"""GTK frontend for RTD OEM Tweaks."""
+"""GTK 3 desktop frontend. Requires PyGObject and the adjacent rtd-oem-tweaks backend."""
 
 from pathlib import Path
 import os
@@ -33,7 +33,7 @@ try:
     import gi
 
     gi.require_version("Gtk", "3.0")
-    from gi.repository import GdkPixbuf, Gtk
+    from gi.repository import GdkPixbuf, GLib, Gtk
 except (ImportError, ValueError) as error:
     raise SystemExit(
         "RTD OEM Tweaks requires GTK 3 Python bindings (python3-gi): "
@@ -89,8 +89,11 @@ def safe_profile_name(name):
 
 class TweakWindow(Gtk.Window):
     def __init__(self):
+        GLib.set_prgname("rtd-oem-tweaks")
         super().__init__(title="RTD OEM Tweaks")
         self.set_default_size(1100, 720)
+        Gtk.IconTheme.get_default().prepend_search_path(str(APP_DIR / "Media_files"))
+        self.set_icon_name(GLib.get_prgname())
         self.set_position(Gtk.WindowPosition.CENTER)
         self.connect("destroy", Gtk.main_quit)
 

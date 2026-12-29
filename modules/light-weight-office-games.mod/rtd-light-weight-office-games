@@ -92,7 +92,7 @@ _script_path="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || realpath "${BASH_
 _script_dir="$(cd "$(dirname "$_script_path")" && pwd)"
 _media_dir="${_script_dir}/Media_files"
 _sidebar_image="${_media_dir}/light-weight-office-games-sidebar.png"
-_window_icon="${_media_dir}/light-weight-office-games-icon.png"
+_window_icon="${_media_dir}/rtd-light-weight-office-games.svg"
 _ui_tool=""
 _requested_ui_tool=""
 _show_help=0
@@ -105,7 +105,7 @@ _selected_game_count=0
 _scope_result_file=""
 _scope_left_pid=""
 _scope_right_pid=""
-_yad_common_args=(--title "$_title" --center)
+_yad_common_args=(--class=rtd-light-weight-office-games --title "$_title" --center)
 _yad_sidebar_args=("${_yad_common_args[@]}")
 _yad_icon_args=("${_yad_common_args[@]}")
 _zenity_icon_args=()

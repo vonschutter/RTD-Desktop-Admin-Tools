@@ -5,7 +5,13 @@ GOTO :CMDSCRIPT
 ::CMDLITERAL
 
 
-#                              STEAM LINUX REPLAY LAUNCHER
+#::                   RTD Steam replay utility // Linux
+#:: Author(s):    Vonschutter and the RTD team
+#:: Version:      1.10
+#:: Purpose:      Manage the game, GE-Proton and replay selection in one interface.
+#:: Usage:        Start as the desktop user. Review prompts for package changes.
+#:: Examples:     rtd-steam-world-of-warships-utility
+#:: Dependencies: Bash, YAD and Steam. Keep Media_files beside this script.
 # ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 # ::::::::::::::::::::::::::::::::::::::::::::// OEM ENABLE CONFIG //::::::::::::::::// Linux //::::::::
 DOC="
@@ -49,7 +55,11 @@ To watch a replay simply click watch replay and select the replay you want to wa
 #::::::::::::::          Script Setings                  ::::::::::::::::::::::
 #::::::::::::::                                          ::::::::::::::::::::::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-_scriptname="$(basename $0)"
+_scriptname="$(basename "$0")"
+_script_dir="$(dirname "$(readlink -f "$0")")"
+_icon="$_script_dir/Media_files/rtd-steam-world-of-warships-utility.svg"
+_yad_identity=(--class=rtd-steam-world-of-warships-utility)
+if [[ -r $_icon ]]; then _yad_identity+=(--window-icon="$_icon"); fi
 _tla="${_scriptname:0:3}"
 _log_dir="$HOME/.config/${_tla}/logs" ; mkdir -p $_log_dir
 _log_file="$_log_dir/${_scriptname}.log" ; touch $_log_file
@@ -160,7 +170,7 @@ steam::install_proton_ge ()
 {
 	mapfile -t gelist < <(steam::get_proton_ge_versions)
 	if [[ ${#gelist[@]} -eq 0 ]]; then
-		yad --error \
+		yad "${_yad_identity[@]}" --error \
 			--title="$_title" \
 			--text="I could not find any GE-Proton releases from GitHub. Please check your internet connection and try again." \
 			--image="${_ui_header}" \
@@ -173,7 +183,7 @@ steam::install_proton_ge ()
 		versions+=(FALSE "$version")
 	done
 
-	if ! selected_versions=$(yad --title "Select GE-Proton Versions to Install" \
+	if ! selected_versions=$(yad "${_yad_identity[@]}" --title "Select GE-Proton Versions to Install" \
 		--list --checklist \
 		--column "Select" --column "Version" \
 		--width 780 --height 500 \
@@ -225,7 +235,7 @@ steam::install_proton_ge ()
 			((_count=_count+1))
 		done
 	}
-	get_ge_proton | yad --progress --auto-close  \
+	get_ge_proton | yad "${_yad_identity[@]}" --progress --auto-close  \
 		--title="$_title" \
 		--text="Installing GE-Proton:" \
 		--image="${_ui_side_bar}" \
@@ -262,7 +272,7 @@ steam::find_replays ()
 		wow_path="$_wow_location_steam_snap"
 		export wow_path
 	else
-		yad --error --text "It appears that you do not have world of warships installed, or replays are not enabled... Please install World of Warships in steam to use this tool."
+		yad "${_yad_identity[@]}" --error --text "It appears that you do not have world of warships installed, or replays are not enabled... Please install World of Warships in steam to use this tool."
 		exit 1
 	fi
 }
@@ -273,9 +283,9 @@ steam::load_replays ()
 	steam::find_replays
 	while true ; do
 		steam::system::log_item "WoW Path = $wow_path"
-		pushd "$wow_path" || { yad --error --text "Failed to change to the World of Warships directory..."; return 1; }
+		pushd "$wow_path" || { yad "${_yad_identity[@]}" --error --text "Failed to change to the World of Warships directory..."; return 1; }
 
-		_replay=$( yad \
+		_replay=$( yad "${_yad_identity[@]}" \
 			--title="$_title" \
 			--text='<span font-size="xx-large" > \n Please select the replay that you want to see below:\n </span> '\
 			--width=1024 \
@@ -332,7 +342,7 @@ steam::wow_manager_ui()
 
 	while true; do
 		# Display the yad form and capture the selected button
-		_replay=$(yad --form \
+		_replay=$(yad "${_yad_identity[@]}" --form \
 		--image="${_ui_side_bar}" \
 		--title="${_title}" \
 		--text="$_ui_message_004" \
@@ -448,7 +458,7 @@ rtd_say ()
 {
 	echo -e "
 	$*" | \
-	yad  \
+	yad "${_yad_identity[@]}"  \
 	--fontname="Bold 12" \
 	--margins=20 \
 	--title="$_title" \

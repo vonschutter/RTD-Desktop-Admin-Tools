@@ -2,7 +2,7 @@
 
 < [Back](https://github.com/vonschutter/RTD-Setup/blob/main/README.md) |
 
-![Media Header](media_files/swot-header.png "Executing the Script")
+![Media Header](Media_files/swot-header.png "Executing the Script")
 Watching your own World of Tanks replays and getting the latest GE-Proton on Ubuntu or any other Linux distribution has never been easier! Just launch the script and pick your battle or Proton version!
 
 ## Overview
@@ -54,13 +54,13 @@ No command-line parameters are required.
 Bring your own Steam account and World of Tanks installation. Replays must be enabled and available in one of the supported Steam locations.
 
 Main Window:
-![Screenshot](media_files/Screenshot2.png "Main window")
+![Screenshot](Media_files/Screenshot2.png "Main window")
 
 Select Replay:
-![Screenshot](media_files/Screenshot.png "Executing the Script")
+![Screenshot](Media_files/Screenshot.png "Executing the Script")
 
 Select GE-Proton Versions to install:
-![Screenshot](media_files/Screenshot3.png "Main window")
+![Screenshot](Media_files/Screenshot3.png "Main window")
 
 Installing Proton:
-![Screenshot](media_files/Screenshot4.png "Main window")
+![Screenshot](Media_files/Screenshot4.png "Main window")

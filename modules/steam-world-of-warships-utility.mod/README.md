@@ -2,7 +2,7 @@
 
 < [Back](https://github.com/vonschutter/RTD-Setup/blob/main/README.md) |
 
-![Media Header](media_files/swow-header.png "Executing the Script")
+![Media Header](Media_files/swow-header.png "Executing the Script")
 Watching your own World of Warships replays and getting the latest GE-Proton on Ubuntu or any other Linux distribution has never been easier! Just launch the script and pick your battle or Proton version!
 
 ## Overview:
@@ -13,16 +13,16 @@ Usage:	Simply execute this script to accomplish this task. No parameters require
 Source: [Information at Valve (Steam)](https://developer.valvesoftware.com/wiki/Command_Line_Options#Command-Line_Parameters_2 "List of parameters ")
 
 Main Window:
-![Screenshot](media_files/Screenshot2.png "Main window")
+![Screenshot](Media_files/Screenshot2.png "Main window")
 
 Select Replay:
-![Screenshot](media_files/screenshot.png "Executing the Script")
+![Screenshot](Media_files/screenshot.png "Executing the Script")
 
 Select GE-Proton Versions to install:
-![Screenshot](media_files/Screenshot3.png "Main window")
+![Screenshot](Media_files/Screenshot3.png "Main window")
 
 Installing Proton:
-![Screenshot](media_files/Screenshot4.png "Main window")
+![Screenshot](Media_files/Screenshot4.png "Main window")
 
 ## How to use this script.
 

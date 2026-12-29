@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+  <title>RTD World of Warships Utility</title>
+  <defs>
+    <linearGradient id="metal" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#f2fcff"/>
+      <stop offset="1" stop-color="#839ab6"/>
+    </linearGradient>
+    <linearGradient id="hull" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#5075a5"/>
+      <stop offset="1" stop-color="#15265b"/>
+    </linearGradient>
+    <linearGradient id="wave" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#77faff"/>
+      <stop offset="1" stop-color="#258bea"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#fff29b"/>
+      <stop offset="1" stop-color="#ffbd47"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" stroke="#94bfdd" stroke-width="8" d="M57 52V15M43 25H70"/>
+  <path fill="none" stroke="#162e56" stroke-width="4" d="M57 52V15M43 25H70"/>
+  <path fill="#ff645e" stroke="#162e56" stroke-width="3" d="M57 12H81L75 19 81 25H57Z"/>
+  <path fill="url(#metal)" stroke="#162e56" stroke-width="4" d="M20 75V54H38V36H73V48H83V75Z"/>
+  <path fill="none" stroke="#162e56" stroke-width="5" d="M47 44H63M30 62H63"/>
+  <path fill="url(#hull)" stroke="#162e56" stroke-width="4" d="M8 70 116 58 94 96H28Z"/>
+  <path fill="none" stroke="#f7fcff" stroke-width="4" d="M22 80 96 72"/>
+  <path fill="url(#wave)" stroke="#134672" stroke-width="3" d="M7 95Q18 84 32 95T57 95T82 95T107 95L112 108Q98 116 84 108T57 108T31 108T7 108Z"/>
+  <path fill="url(#brass)" stroke="#162e56" stroke-width="3.8" d="M114.7 82.1 115.4 84.3 121.5 84.7 121.5 95.3 115.4 95.7 114.2 99.0 113.2 101.1 117.2 105.7 109.7 113.2 105.1 109.2 101.9 110.7 99.7 111.4 99.3 117.5 88.7 117.5 88.3 111.4 85.0 110.2 82.9 109.2 78.3 113.2 70.8 105.7 74.8 101.1 73.3 97.9 72.6 95.7 66.5 95.3 66.5 84.7 72.6 84.3 73.8 81.0 74.8 78.9 70.8 74.3 78.3 66.8 82.9 70.8 86.1 69.3 88.3 68.6 88.7 62.5 99.3 62.5 99.7 68.6 103.0 69.8 105.1 70.8 109.7 66.8 117.2 74.3 113.2 78.9Z"/>
+  <circle cx="94" cy="90" r="10" fill="#162e56"/>
+  <circle cx="94" cy="90" r="6" fill="#effaff"/>
+</svg>

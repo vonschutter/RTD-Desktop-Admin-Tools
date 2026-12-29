@@ -157,7 +157,7 @@ rtd::bootstrap_library "_rtd_library" || { echo "Failed to load _rtd_library"; e
 software::check_native_package_dependency xterm htop syslog-ng-core watch df-core
 software::check_native_package_dependency bmon
 
-xterm  -geometry 110x30+0+0 -e 'htop' &
-xterm  -geometry 110x30-0+0 -e 'tail -f /var/log/syslog' &
-xterm  -geometry 110x30-0-0 -e 'watch df -h '&
-xterm  -geometry 110x30+0-0 -e 'bmon' &
+xterm -name rtd-xterm-sysconsole -geometry 110x30+0+0 -e 'htop' &
+xterm -name rtd-xterm-sysconsole -geometry 110x30-0+0 -e 'tail -f /var/log/syslog' &
+xterm -name rtd-xterm-sysconsole -geometry 110x30-0-0 -e 'watch df -h '&
+xterm -name rtd-xterm-sysconsole -geometry 110x30+0-0 -e 'bmon' &

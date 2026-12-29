@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+  <title>RTD World of Tanks Utility</title>
+  <defs>
+    <linearGradient id="olive" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#dbea85"/>
+      <stop offset="0.5" stop-color="#85a843"/>
+      <stop offset="1" stop-color="#5e8030"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#fff09a"/>
+      <stop offset="1" stop-color="#ffbc3b"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="75" width="97" height="32" rx="16" fill="#344330" stroke="#202e24" stroke-width="4"/>
+  <circle cx="30" cy="91" r="8" fill="#a7be69"/>
+  <circle cx="30" cy="91" r="3" fill="#34442a"/>
+  <circle cx="51" cy="91" r="8" fill="#a7be69"/>
+  <circle cx="51" cy="91" r="3" fill="#34442a"/>
+  <circle cx="72" cy="91" r="8" fill="#a7be69"/>
+  <circle cx="72" cy="91" r="3" fill="#34442a"/>
+  <circle cx="93" cy="91" r="8" fill="#a7be69"/>
+  <circle cx="93" cy="91" r="3" fill="#34442a"/>
+  <path fill="url(#olive)" stroke="#34442a" stroke-width="4" d="M14 78 22 60H95L109 78Z"/>
+  <path fill="url(#olive)" stroke="#34442a" stroke-width="4" d="M28 60 33 40 45 32H69L79 43 82 60Z"/>
+  <path fill="#b2cc75" stroke="#34442a" stroke-width="4" d="M76 41 110 29 115 40 80 51Z"/>
+  <path fill="#91ae54" stroke="#34442a" stroke-width="4" d="M105 29 118 24 123 40 110 44Z"/>
+  <path fill="none" stroke="#f1ffa8" stroke-width="4" d="M44 43H59M27 68H49"/>
+  <path fill="url(#brass)" stroke="#564520" stroke-width="3.8" d="M114.4 80.8 115.1 83.1 121.5 83.5 121.5 94.5 115.1 94.9 113.9 98.3 112.8 100.5 117.0 105.2 109.2 113.0 104.5 108.8 101.2 110.4 98.9 111.1 98.5 117.5 87.5 117.5 87.1 111.1 83.7 109.9 81.5 108.8 76.8 113.0 69.0 105.2 73.2 100.5 71.6 97.2 70.9 94.9 64.5 94.5 64.5 83.5 70.9 83.1 72.1 79.7 73.2 77.5 69.0 72.8 76.8 65.0 81.5 69.2 84.8 67.6 87.1 66.9 87.5 60.5 98.5 60.5 98.9 66.9 102.3 68.1 104.5 69.2 109.2 65.0 117.0 72.8 112.8 77.5Z"/>
+  <circle cx="93" cy="89" r="10" fill="#564520"/>
+  <circle cx="93" cy="89" r="6" fill="#effaff"/>
+</svg>
