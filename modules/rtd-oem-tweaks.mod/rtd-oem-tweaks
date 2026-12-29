@@ -21,6 +21,9 @@
 #:: Examples:
 #::               rtd-oem-tweaks
 #::               rtd-oem-tweaks --status
+#::               rtd-oem-tweaks --auto (prepare launch dependencies only)
+#:: Dependencies: RTD Core, GNOME, GSettings, GTK 3 or Zenity. Only approved
+#::               host repairs require elevation; --noninteractive never prompts.
 #::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
@@ -1637,6 +1640,11 @@ EOF
 		exit 1
 	fi
 
+	if rtd_ui::unattended "$@"; then
+		export RTD_NONINTERACTIVE=1
+		software::desktop_require 'RTD Desktop Tweaks' gsettings:settings-client tweaks-ui
+		return $?
+	fi
 	if ! dependency::os_linux; then
 		write_error "This module is intended for Linux systems only."
 		exit 1
@@ -1706,7 +1714,7 @@ EOF
 		;;
 	esac
 
-	command -v zenity >/dev/null 2>&1 || software::check_native_package_dependency zenity || exit 1
+	software::desktop_require 'RTD Desktop Tweaks' zenity || exit $?
 
 	while true; do
 		selection="$(show_gtk_menu 2>/dev/null)"

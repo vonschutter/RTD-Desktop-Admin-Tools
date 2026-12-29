@@ -3,7 +3,11 @@
   "rtd-script-menu": {
     "name": "RTD Script Menu",
     "args": [],
-    "icon": "Media_files/rtd-script-menu.svg"
+    "icon": "Media_files/rtd-script-menu.svg",
+    "needs": [
+      "zenity",
+      "terminal-ui"
+    ]
   },
   "rtd-tracker-force-update": {},
   "rtd-xterm-sysconsole": {

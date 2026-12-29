@@ -22,6 +22,10 @@
 #::               rtd-light-weight-office-games
 #::               rtd-light-weight-office-games --yad
 #::               rtd-light-weight-office-games --zenity
+#::               rtd-light-weight-office-games --auto (prerequisites only)
+#:: Dependencies: Bash, RTD Core, sudo rights, YAD or Zenity, Flatpak.
+#::               Confirm system changes before authentication; --auto and
+#::               --noninteractive never select games or ask for a password.
 #::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
@@ -268,6 +272,7 @@ parse_args() {
 
 	while (($# > 0)); do
 		case "$1" in
+			--auto|--noninteractive) export RTD_NONINTERACTIVE=1 ;;
 			--yad|--zenity)
 				requested_tool="${1#--}"
 				if [[ -n "$_requested_ui_tool" && "$_requested_ui_tool" != "$requested_tool" ]]; then
@@ -338,87 +343,16 @@ office_games::handle_signal() {
 }
 
 detect_ui_tool() {
-	# Prefer YAD for the richer interface and fall back to Zenity when necessary.
-	if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" ]]; then
-		write_error "This installer requires a graphical desktop session. DISPLAY and WAYLAND_DISPLAY are both unset."
+	if [[ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
+		write_error "This installer requires a graphical desktop session."
 		return 1
 	fi
-
-	if [[ -n "$_requested_ui_tool" ]]; then
-		command -v "$_requested_ui_tool" >/dev/null 2>&1 || install_requested_ui_tool "$_requested_ui_tool" || return 1
-		_ui_tool="$_requested_ui_tool"
-	elif command -v yad >/dev/null 2>&1; then
-		_ui_tool="yad"
-	elif command -v zenity >/dev/null 2>&1; then
-		_ui_tool="zenity"
-	else
-		confirm_ui_tool_installation || {
-			write_error "This installer requires YAD or Zenity."
-			return 1
-		}
-		if install_ui_dependency yad; then
-			_ui_tool="yad"
-		else
-			write_warning "YAD could not be installed. Trying Zenity instead."
-			install_ui_dependency zenity || {
-				write_error "Unable to install YAD or Zenity."
-				return 1
-			}
-			_ui_tool="zenity"
-		fi
+	software::desktop_require "$_title" "${_requested_ui_tool:-dialog-ui}" || return $?
+	_ui_tool="${_requested_ui_tool:-}"
+	if [[ -z $_ui_tool ]]; then
+		if command -v yad >/dev/null; then _ui_tool=yad; else _ui_tool=zenity; fi
 	fi
-	system::log_item "Using UI tool: ${_ui_tool}${_requested_ui_tool:+ (requested)}"
-}
-
-confirm_ui_tool_installation() {
-	local dependency="${1:-}"
-	local answer=""
-	local message=""
-
-	if [[ -n "$dependency" ]]; then
-		message="The requested graphical dialog tool '${dependency}' is not installed. May RTD install it now? [y/N] "
-	else
-		message="A graphical dialog tool is required. May RTD install YAD or, if YAD is unavailable, Zenity? [y/N] "
-	fi
-
-	if [[ -r /dev/tty && -w /dev/tty ]]; then
-		printf '\n%s\n' "$message" >/dev/tty
-		read -r answer </dev/tty || return 1
-	elif [[ -t 0 ]]; then
-		printf '\n%s\n' "$message"
-		read -r answer || return 1
-	else
-		write_error "YAD and Zenity are missing. Install one of them and rerun ${_scriptname}."
-		return 1
-	fi
-
-	[[ "$answer" =~ ^[Yy]([Ee][Ss])?$ ]]
-}
-
-install_ui_dependency() {
-	local dependency="$1"
-
-	write_information "Installing graphical dialog dependency: ${dependency}."
-	if ((EUID == 0)); then
-		software::check_native_package_dependency "$dependency"
-	else
-		( security::ensure_admin --sudo --setup-ui-dependency "$dependency" )
-	fi
-	hash -r
-	command -v "$dependency" >/dev/null 2>&1
-}
-
-install_requested_ui_tool() {
-	local dependency="$1"
-
-	confirm_ui_tool_installation "$dependency" || {
-		write_error "Requested UI backend '${dependency}' is not installed."
-		return 1
-	}
-	install_ui_dependency "$dependency" || {
-		write_error "Requested UI backend '${dependency}' could not be installed."
-		return 1
-	}
+	system::log_item "Using UI tool: ${_ui_tool}"
 }
 
 flatpak_capability_is_present() {
@@ -473,7 +407,7 @@ setup_flatpak_capability_as_admin() {
 	if ((EUID == 0)); then
 		software::ensure_flatpak_package_managment
 	else
-		security::ensure_admin --sudo --setup-flatpak-capability
+		security::desktop_elevate bash "$(readlink -f "$0")" --setup-flatpak-capability
 	fi
 }
 
@@ -650,7 +584,7 @@ install_games() {
 			((count++))
 			name="${game_name_by_id[$app_id]:-$app_id}"
 			printf '# Installing %s (%s of %s)\n' "$name" "$count" "$total"
-			if ! software::from_flathub.org "$app_id" "--${_install_scope}"; then
+			if ! RTD_DESKTOP_FLATPAK=1 software::from_flathub.org "$app_id" "--${_install_scope}"; then
 				rc=1
 				printf 'failed\t%s\n' "$name" >>"$_install_summary_file"
 				printf '# Failed: %s\n' "$name"
@@ -746,10 +680,18 @@ main() {
 
 	# Load the shared RTD helpers before checking dependencies or installing applications.
 	rtd::bootstrap_library "_rtd_library" --check write_information --check write_warning --check write_error \
-		--check software::ensure_flatpak_package_managment --check software::from_flathub.org || {
+		--check security::desktop_admin --check software::ensure_flatpak_package_managment --check software::from_flathub.org || {
 		write_error "Unable to load the RTD function library."
 		exit 1
 	}
+	if ! security::desktop_admin; then
+		rtd_ui::failure "$_title" 'Office Games is a software installer. Ask a sudo administrator to run it. Nothing was installed.'
+		exit 1
+	fi
+	if rtd_ui::unattended; then
+		software::desktop_require "$_title" "${_requested_ui_tool:-dialog-ui}" flatpak
+		exit $?
+	fi
 	# Logging is useful for diagnostics, but a logging failure must not block the installer.
 	if _LOGFILE="$(system::determine_logfile)"; then
 		export _LOGFILE
@@ -767,7 +709,7 @@ main() {
 	fi
 	# Start the interactive workflow after elevated helper invocations have been handled.
 	write_information "Starting ${_scriptname}; log file: ${_LOGFILE:-unavailable}"
-	detect_ui_tool || exit 1
+	detect_ui_tool || exit $?
 	show_welcome || exit 0
 	ensure_flatpak_capability_for_installer
 	case $? in

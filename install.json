@@ -8,6 +8,6 @@
     "wallpaper": "wallpaper",
     "docs": "docs/desktop"
   },
-  "required": ["modules/rtd-oem-tweaks.mod/tools.json"],
+  "required": ["modules/steam-replays.bash", "modules/rtd-oem-tweaks.mod/tools.json"],
   "commands": ["rtd-oem-tweaks"]
 }

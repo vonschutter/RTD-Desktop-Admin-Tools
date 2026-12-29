@@ -2,6 +2,10 @@
   "rtd-light-weight-office-games": {
     "name": "RTD Office Games",
     "args": [],
-    "icon": "Media_files/rtd-light-weight-office-games.svg"
+    "icon": "Media_files/rtd-light-weight-office-games.svg",
+    "needs": [
+      "admin",
+      "dialog-ui"
+    ]
   }
 }

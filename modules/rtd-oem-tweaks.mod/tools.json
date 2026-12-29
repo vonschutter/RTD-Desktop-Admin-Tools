@@ -4,6 +4,10 @@
     "args": [],
     "icon": "Media_files/rtd-oem-tweaks.svg",
     "only": "GNOME;",
-    "requires": "rtd-oem-tweaks-gtk.py"
+    "requires": "rtd-oem-tweaks-gtk.py",
+    "needs": [
+      "gsettings:settings-client",
+      "tweaks-ui"
+    ]
   }
 }

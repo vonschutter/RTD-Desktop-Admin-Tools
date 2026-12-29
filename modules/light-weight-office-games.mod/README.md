@@ -10,7 +10,7 @@
 rtd-light-weight-office-games
 ```
 
-The tool uses YAD when available and falls back to Zenity. If neither dialog tool is installed, it asks for permission before using the shared RTD dependency installer. It tries YAD first and then Zenity if YAD is unavailable from the configured native repositories. Use `--yad` or `--zenity` to force a specific interface for testing:
+The tool uses YAD when available and falls back to Zenity. If neither dialog tool is installed, it asks for permission before using the shared RTD dependency installer. This installer requires sudo access. Without it, RTD explains the restriction and exits without prompting for credentials. Use `--auto` or `--noninteractive` to prepare launch dependencies without opening the game selector or prompting for passwords. Use `--yad` or `--zenity` to force a specific interface for testing:
 
 ```bash
 rtd-light-weight-office-games --yad

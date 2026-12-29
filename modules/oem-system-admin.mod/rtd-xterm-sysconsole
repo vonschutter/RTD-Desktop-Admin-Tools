@@ -12,9 +12,13 @@
 #::
 #:: Purpose:    Launch four xterm windows for interactive system monitoring.
 #::
-#:: Usage:      rtd-xterm-sysconsole [--help]
+#:: Value:      Inspect live system activity without changing logging services.
+#:: Usage:      rtd-xterm-sysconsole [--help|--auto|--noninteractive]
+#:: Examples:   rtd-xterm-sysconsole; rtd-xterm-sysconsole --auto
+#::             Automatic mode prepares tools without dialogs or password prompts.
 #::
-#:: Requires:   bash >= 4.4, RTD library, xterm, htop, syslog-ng-core or syslog, watch/df, and bmon.
+#:: Dependencies: Bash 4.4+, RTD Core, xterm, htop, watch/df and bmon.
+#::             Only approved system repairs request administrator access.
 #::
 #:: Notes:      Opens htop, syslog tailing, disk usage watch, and bandwidth monitoring in fixed screen positions.
 #:: Launches 4 Xterm windows and starts system monitoring tool in them. This is intended to demonstrate how to
@@ -154,10 +158,18 @@ EOF
 	exit 0
 fi
 rtd::bootstrap_library "_rtd_library" || { echo "Failed to load _rtd_library"; exit 1; }
-software::check_native_package_dependency xterm htop syslog-ng-core watch df-core
-software::check_native_package_dependency bmon
-
-xterm -name rtd-xterm-sysconsole -geometry 110x30+0+0 -e 'htop' &
-xterm -name rtd-xterm-sysconsole -geometry 110x30-0+0 -e 'tail -f /var/log/syslog' &
-xterm -name rtd-xterm-sysconsole -geometry 110x30-0-0 -e 'watch df -h '&
-xterm -name rtd-xterm-sysconsole -geometry 110x30+0-0 -e 'bmon' &
+if rtd_ui::unattended "$@"; then export RTD_NONINTERACTIVE=1; fi
+software::desktop_require 'RTD System Console' xterm htop watch:procps df:coreutils bmon || exit $?
+rtd_ui::unattended && exit 0
+if [[ -z ${DISPLAY:-} ]]; then
+	rtd_ui::failure 'RTD System Console' 'xterm needs X11 or XWayland. Enable XWayland or use an X11 session.'
+	exit 1
+fi
+log=(journalctl -f)
+if [[ -r /var/log/syslog ]]; then log=(tail -f /var/log/syslog); fi
+xterm -name rtd-xterm-sysconsole -geometry 110x30+0+0 -e htop &
+first=$!
+xterm -name rtd-xterm-sysconsole -geometry 110x30-0+0 -e "${log[@]}" &
+xterm -name rtd-xterm-sysconsole -geometry 110x30-0-0 -e watch df -h &
+xterm -name rtd-xterm-sysconsole -geometry 110x30+0-0 -e bmon &
+wait "$first"

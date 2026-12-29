@@ -4,6 +4,12 @@
 
 Desktop Admin and Theme Studio are independent Setup choices. Select both for all tasks below. Desktop Tweaks uses Core’s GNOME functions; Studio and its icon packs, backgrounds and layout dependencies come from [RTD Themes](https://github.com/vonschutter/RTD-Themes).
 
+## When a desktop application needs software
+
+RTD checks what is installed before offering a repair. Review the proposed packages and installation scope. A system repair requests administrator authentication. After a successful check, the original tool opens. If setup fails, the dialog explains what to check. Cancelling leaves the requested application unopened.
+
+The Warships and Tanks utilities can use an existing native or Flatpak Steam installation. If Steam is missing, a non-admin can install it from Flathub for their account when Flatpak is available. If Flatpak itself is missing, an administrator must first install the host runtime. **Software Bundles** and **Office Games** are dedicated installers: they require sudo access and do not silently substitute a personal installation.
+
 ## Configure a fresh Linux workstation
 
 Run `rtd-oem-bundle-manager` or open **RTD → RTD Software Bundles**. Use **Esc** for a window or **F11** to toggle full screen. On the left, **1/4** means one of four applications is installed for the system.
