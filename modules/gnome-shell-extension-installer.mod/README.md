@@ -7,6 +7,8 @@ This is a script used to install and search for extensions from [extensions.gnom
 ORIGIN: [https://github.com/brunelli/gnome-shell-extension-installer]()
 
 
+Downloads use a private temporary directory. The installer checks the extension UUID, entry point, archive paths and size before replacing files. Schema compilation runs on the staged extension, not on unrelated installed extensions. A system installation prepares shared files without trying to enable extensions as root. Sign in again to make newly installed extensions visible. Use only extensions you trust: they run inside GNOME Shell.
+
 ## How to use the script:
 
 ```

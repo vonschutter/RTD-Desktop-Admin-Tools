@@ -4,7 +4,7 @@
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #::::::::::::::::::::::::::::::::::::::// GNOME Extension Installer //::::::::::::::::::::::::::::::::// Linux //::::::::
 #:: Author(s):    Ian Brunelli, integrated by RTD
-#:: Version:      1.6.2
+#:: Version:      1.7.0
 #::
 #:: Purpose:      Search, download, install, update, and optionally enable
 #::               GNOME Shell extensions from the terminal.
@@ -20,6 +20,10 @@
 #::               rtd-gnome-shell-extension-installer -s "User Themes"
 #::               rtd-gnome-shell-extension-installer 19 --yes
 #::
+#:: Dependencies: Bash, Python 3, curl, GNOME Shell, GLib schema tools, D-Bus.
+#::               --yes accepts the requested extension without prompts. Root
+#::               prepares shared files only; activation belongs to the user.
+#::               Downloads are staged privately and validated before replacing files.
 #:: Note:         The original upstream header and license are preserved below.
 #::
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -130,26 +134,94 @@ enable_extension() {
 }
 
 extract_extension() {
-  [[ -f "$EXTENSIONS_PATH/$EXTENSION_UUID/metadata.json" ]] && CODE=7 || CODE=0
-  mkdir -p "$EXTENSIONS_PATH/$2"
-  echo "[$1] Extracting extension"
-  unzip -qq -o "$TMP_DIR/shell-$SELECTED_VERSION-extension-install.$3.zip" -d "$EXTENSIONS_PATH/$2"
-  rm -f "$TMP_DIR/shell-$SELECTED_VERSION-extension-install.$3.zip"
-  repair_extension_schemas "$EXTENSIONS_PATH" || return 1
-  return $CODE
+  # Only publish the selected UUID, never archive paths supplied by the site.
+  local uuid=$2 archive="$TMP_DIR/shell-$SELECTED_VERSION-extension-install.$3.zip"
+  local target="$EXTENSIONS_PATH/$uuid" staging
+  [[ $uuid =~ ^[[:alnum:]_-][[:alnum:]_.@+-]*$ && ! -L $target ]] || return 1
+  mkdir -p -- "$EXTENSIONS_PATH" || return 1
+  staging=$(mktemp -d "$EXTENSIONS_PATH/.rtd-extension.XXXXXXXX") || return 1
+  echo "[$1] Checking extension files"
+
+  if ! python3 -I -B - "$archive" "$staging/$uuid" "$uuid" <<'ZIP'
+import json
+from pathlib import Path, PurePosixPath
+import shutil
+import stat
+import sys
+import zipfile
+
+archive, root, uuid = sys.argv[1:]
+root = Path(root)
+try:
+    with zipfile.ZipFile(archive) as bundle:
+        entries = bundle.infolist()
+        if len(entries) > 10000 or sum(item.file_size for item in entries) > 128 * 1024**2:
+            raise ValueError("Extension exceeds extraction limits.")
+        for item in entries:
+            name = PurePosixPath(item.filename)
+            kind = stat.S_IFMT(item.external_attr >> 16)
+            if (not name.parts or name.is_absolute() or ".." in name.parts or
+                    kind not in (0, stat.S_IFREG, stat.S_IFDIR)):
+                raise ValueError("Invalid extension path or file type.")
+            target = root / name
+            if item.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with bundle.open(item) as source, target.open("xb") as output:
+                shutil.copyfileobj(source, output)
+            target.chmod(0o755 if (item.external_attr >> 16) & 0o111 else 0o644)
+    if json.loads((root / "metadata.json").read_text()).get("uuid") != uuid or not (root / "extension.js").is_file():
+        raise ValueError("Extension identity or entry point did not match the request.")
+except (OSError, ValueError, zipfile.BadZipFile) as error:
+    sys.exit(f"Cannot install GNOME extension: {error}")
+ZIP
+  then
+    rm -rf -- "$staging"
+    return 1
+  fi
+  if ! repair_extension_schemas "$staging"; then
+    rm -rf -- "$staging"
+    return 1
+  fi
+
+  # Keep the previous version recoverable until the verified tree is in place.
+  local code=0
+  if [[ -e $target ]]; then
+    if [[ ! -f $target/metadata.json || -e $target/.git ]] || ! mv -T -- "$target" "$staging/previous"; then
+      echo "Preserving existing directory: $target" >&2
+      rm -rf -- "$staging"
+      return 1
+    fi
+    code=7
+  fi
+  if ! mv -T -- "$staging/$uuid" "$target"; then
+    if [[ -d $staging/previous ]]; then
+      mv -T -- "$staging/previous" "$target" || { echo "Recover the previous copy from $staging" >&2; return 1; }
+    fi
+    rm -rf -- "$staging"
+    return 1
+  fi
+  rm -rf -- "$staging"
+  return "$code"
 }
 
 install_version() {
-  [ "$INSTALL" == "download" ] && { move_file; return; }
-  extract_extension "$EXTENSION_NAME" "$EXTENSION_UUID" "$EXTENSION_ID"
-  case "$?" in
+  if [[ $INSTALL == download ]]; then
+    move_file
+    return
+  fi
+  local code=0
+  extract_extension "$EXTENSION_NAME" "$EXTENSION_UUID" "$EXTENSION_ID" || code=$?
+  case $code in
     0)
-      enable_extension "$EXTENSION_NAME" "$EXTENSION_UUID" &&
+      if (( EUID != 0 )); then
+        enable_extension "$EXTENSION_NAME" "$EXTENSION_UUID" || echo "Sign in again to enable $EXTENSION_NAME."
+      fi
       INSTALLED+=("$EXTENSION_ID")
       ;;
-    7)
-      UPDATED+=("$EXTENSION")
-      ;;
+    7) UPDATED+=("$EXTENSION_UUID") ;;
+    *) return 1 ;;
   esac
 }
 
@@ -161,6 +233,8 @@ move_file() {
 }
 
 download_version() {
+  [[ $EXTENSION_UUID =~ ^[[:alnum:]_-][[:alnum:]_.@+-]*$ && $EXTENSION_ID =~ ^[0-9]+$ &&
+     $SELECTED_VERSION =~ ^[[:alnum:]._-]+$ ]] || { echo "Invalid extension metadata." >&2; return 1; }
   DOWNLOAD_TARGET=$( sed "s/^.*$2\": {\"pk[\": ]\+\([0-9]\+\),.*$/\1/" <<< "$1" )
   METADATA_FILE="$EXTENSIONS_PATH/$EXTENSION_UUID/metadata.json"
   [ -f "$METADATA_FILE" ] &&
@@ -551,7 +625,7 @@ for ARG in "$@"; do
   fi
 done
 
-for CMD in curl dbus-send
+for CMD in curl dbus-send python3 glib-compile-schemas
 do
     command -v "$CMD" > /dev/null ||
     { echo "Missing required command: ${CMD}" >&2
@@ -563,7 +637,7 @@ GNOME_VERSION=$( gnome-shell --version 2> /dev/null |
 if [[ "${GNOME_VERSION%%"."*}" -ge 40 ]]; then
   GNOME_VERSION="${GNOME_VERSION%%"."*}"
 fi
-DOWNLOAD_PARAMETERS="-Lfs"
+DOWNLOAD_PARAMETERS="-LfsS --proto =https --connect-timeout 15 --max-time 120 --max-filesize 67108864"
 EXTENSIONS_SITE="https://extensions.gnome.org"
 SORT="popularity"
 
@@ -575,7 +649,9 @@ command -v gnome-shell > /dev/null &&
 INSTALL="install" ||
 { INSTALL="download"
   echo -e "\e[0;33mWARNING\e[0m: Install is not available" >&2; }
-[[ -w "/tmp" ]] && TMP_DIR="/tmp" || TMP_DIR="."
+TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/rtd-gnome.XXXXXXXX") || exit 1
+trap 'rm -rf -- "$TMP_DIR"' EXIT
+INSTALL_RESULT=0
 RESTART=0
 PAGES=-1
 TOTAL=-1
@@ -648,14 +724,16 @@ if [[ -n ${SEARCH_STRING+ } ]]; then
     load_content; }
   interactive_search
 elif [ ${#INSTALL_ARRAY[@]} -gt 0 ]; then
-  for EXTENSION in ${INSTALL_ARRAY[@]}; do
-    get_info_from_id "$EXTENSION" &&
-    get_extension "$GNOME_VERSION"
+  for EXTENSION in "${INSTALL_ARRAY[@]}"; do
+    if ! get_info_from_id "$EXTENSION" || ! get_extension "$GNOME_VERSION"; then
+      INSTALL_RESULT=1
+    fi
   done
 elif [[ $UPDATE_MODE ]]; then
-  UPDATE_LIST=($( find -L "$EXTENSIONS_PATH" -maxdepth 2 -name "metadata.json" \
+  UPDATE_LIST=($( find "$EXTENSIONS_PATH" -maxdepth 2 -name "metadata.json" \
                        -exec sed -n "s/^[[:space:]]*\"uuid[\": ]\+\(.*\)\".*$/\1/p" {} \; ))
-  for EXTENSION in ${UPDATE_LIST[@]}; do
+  for EXTENSION in "${UPDATE_LIST[@]}"; do
+    [[ $EXTENSION =~ ^[[:alnum:]_-][[:alnum:]_.@+-]*$ ]] || continue
     IS_GIT_DIR=$( type git > /dev/null 2> /dev/null &&
                   git -C "$EXTENSIONS_PATH/$EXTENSION/" rev-parse --is-inside-work-tree 2> /dev/null )
     if [[ $IS_GIT_DIR ]]; then
@@ -707,3 +785,5 @@ if [[ ${#INSTALLED[@]} -gt 0 ]] || [[ ${#UPDATED[@]} -gt 0 ]]; then
     echo "You may have to restart GNOME Shell."
   fi
 fi
+
+exit "$INSTALL_RESULT"
