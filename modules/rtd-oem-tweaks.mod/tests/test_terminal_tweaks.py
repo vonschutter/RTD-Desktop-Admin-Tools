@@ -43,8 +43,8 @@ rtd_ui::desktop_prompt() { echo ask; [[ $CONSENT == yes ]]; }
 rtd_ui::during_repair() { shift 2; "$@"; }
 oem::deploy_themes() {
     echo repair
-    /usr/bin/mkdir -p "$HOME/modules/Theme-Studio"
-    /usr/bin/cp "$HOME/studio" "$HOME/modules/Theme-Studio/rtd-theme-studio"
+    /usr/bin/mkdir -p "$HOME/themes/modules/Theme-Studio"
+    /usr/bin/cp "$HOME/studio" "$HOME/themes/modules/Theme-Studio/rtd-theme-studio"
 }
 rtd_login::terminal_motd() { echo "greeting $1"; }
 """

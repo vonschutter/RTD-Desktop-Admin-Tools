@@ -393,9 +393,9 @@ dconf_key_unset() {
 	[[ -z "$(dconf read "${key_path}" 2>/dev/null)" ]]
 }
 
-# Prefer the managed installation, but also support standalone Theme Studio Plus!.
+# Both installation modes use the same Themes tree. Fall back to the registered command.
 terminal_studio() {
-	local managed="$SCRIPT_DIR/../Theme-Studio/rtd-theme-studio"
+	local managed="$SCRIPT_DIR/../../themes/modules/Theme-Studio/rtd-theme-studio"
 	if [[ -x $managed ]]; then
 		printf '%s\n' "$managed"
 	else
