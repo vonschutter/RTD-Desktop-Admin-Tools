@@ -5,16 +5,20 @@
 #::                       D E S K T O P    I N D E X I N G
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #::::::::::::::::::::::::::::::::::::::// RTD Tracker Force Update //:::::::::::::::::::::::::::::::::// Linux //::::::::
-#:: Module:     oem-system-admin.mod
-#:: Script:     rtd-tracker-force-update
-#:: Author(s):  RTD Team (vonschutter)
-#:: Version:    1.0
+#:: Module:       oem-system-admin.mod
+#:: Script:       rtd-tracker-force-update
+#:: Author(s):    RTD Team (vonschutter)
+#:: Version:      1.0
 #::
-#:: Purpose:    Restart the legacy Tracker indexing daemon.
+#:: Purpose:      Restart the legacy Tracker indexing daemon.
 #::
-#:: Usage:      rtd-tracker-force-update [--help]
+#:: Value:        Restart a stalled indexer in the current desktop session.
 #::
-#:: Requires:   bash and the legacy tracker command.
+#:: Usage:        rtd-tracker-force-update [--help]
+#::
+#:: Examples:     rtd-tracker-force-update
+#::
+#:: Dependencies: bash and the legacy tracker command.
 #::
 #:: Notes:      This helper targets systems that still provide the tracker daemon command.
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -36,14 +40,14 @@
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
-	cat <<EOF
+        cat <<EOF
 Usage:
   $(basename "$0") [--help|-h]
 
 Description:
   Restart the legacy Tracker indexing daemon.
 EOF
-	exit 0
+        exit 0
 fi
 
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::

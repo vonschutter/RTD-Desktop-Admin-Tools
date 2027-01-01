@@ -15,10 +15,14 @@
 #::             streams its output, and checks off high-level setup steps without
 #::             replacing the terminal bootstrap logic.
 #::
+#:: Value:        Show progress while keeping installation decisions in Setup.
+#::
 #:: Usage:      RTD_BOOTSTRAP_NO_GUI=1 python3 rtd-bootstrap-progress-gtk.py \
 #::             /path/to/rtd-me.sh.cmd [bootstrap arguments]
 #::
-#:: Requires:   python3, python3-gi, GTK 3 introspection bindings, and a readable
+#:: Examples:     RTD_BOOTSTRAP_NO_GUI=1 python3 rtd-bootstrap-progress-gtk.py ./rtd-me.sh.cmd --plan
+#::
+#:: Dependencies: python3, python3-gi, GTK 3 introspection bindings, and a readable
 #::             local rtd-me.sh.cmd script path.
 #::
 #:: Runtime:    Intended to be fetched and piped directly into python3 by the
@@ -89,12 +93,14 @@ PATTERNS = (
 
 
 def sanitize_terminal_output(text):
+    """Strip terminal formatting from captured installer output."""
     text = TERMINAL_ESCAPE_RE.sub("", text)
     return BROKEN_COLOR_ESCAPE_RE.sub("", text)
 
 
 class BootstrapProgressWindow(Gtk.Window):
     def __init__(self, script, args):
+        """Initialize the progress model and child process state."""
         super().__init__(title=WINDOW_TITLE)
         self.script = script
         self.args = args
@@ -114,6 +120,7 @@ class BootstrapProgressWindow(Gtk.Window):
         GLib.idle_add(self.start_process)
 
     def build_css(self):
+        """Load the installer styles."""
         provider = Gtk.CssProvider()
         provider.load_from_data(
             b"""
@@ -134,6 +141,7 @@ class BootstrapProgressWindow(Gtk.Window):
         )
 
     def build_window(self):
+        """Assemble the progress window."""
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         outer.pack_start(self.build_banner(), False, False, 0)
 
@@ -153,6 +161,7 @@ class BootstrapProgressWindow(Gtk.Window):
         return outer
 
     def build_banner(self):
+        """Create the branded installer heading."""
         overlay = Gtk.Overlay()
         overlay.set_size_request(-1, 220)
         pixbuf = self.load_banner()
@@ -179,6 +188,7 @@ class BootstrapProgressWindow(Gtk.Window):
         return overlay
 
     def load_banner(self):
+        """Load the available banner artwork."""
         if not BANNER_URL:
             return None
         try:
@@ -192,11 +202,13 @@ class BootstrapProgressWindow(Gtk.Window):
             return None
 
     def build_steps(self):
+        """Build the installation checklist."""
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         title = Gtk.Label(label="Setup Progress")
         title.get_style_context().add_class("section-title")
         title.set_halign(Gtk.Align.START)
         box.pack_start(title, False, False, 0)
+
         for key, label in STEPS:
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
             icon = Gtk.Label(label="○")
@@ -209,6 +221,7 @@ class BootstrapProgressWindow(Gtk.Window):
             row.pack_start(text, True, True, 0)
             box.pack_start(row, False, False, 0)
             self.step_rows[key] = (icon, text)
+
         self.status = Gtk.Label(label="Starting...")
         self.status.set_halign(Gtk.Align.START)
         self.status.get_style_context().add_class("status-pill")
@@ -216,6 +229,7 @@ class BootstrapProgressWindow(Gtk.Window):
         return box
 
     def build_output(self):
+        """Create a scrolling log for diagnostic output."""
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         title = Gtk.Label(label="Live Output")
         title.get_style_context().add_class("section-title")
@@ -233,6 +247,7 @@ class BootstrapProgressWindow(Gtk.Window):
         return box
 
     def build_actions(self):
+        """Connect cancellation and close controls."""
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         self.close_button = Gtk.Button(label="Close")
         self.close_button.set_sensitive(False)
@@ -244,21 +259,26 @@ class BootstrapProgressWindow(Gtk.Window):
         return box
 
     def mark_step(self, key):
+        """Reflect a phase transition in the checklist."""
         row = self.step_rows.get(key)
         if row is None:
             return
         icon, text = row
         icon.set_text("✓")
+
         for widget in row:
             context = widget.get_style_context()
             context.remove_class("step-pending")
             context.add_class("step-done")
 
     def append_output(self, text):
+        """Append a sanitized installer message."""
         text = sanitize_terminal_output(text)
+
         for key, needles in PATTERNS:
             if any(needle in text for needle in needles):
                 self.mark_step(key)
+
         buffer = self.output.get_buffer()
         end = buffer.get_end_iter()
         buffer.insert(end, text)
@@ -266,6 +286,7 @@ class BootstrapProgressWindow(Gtk.Window):
         self.output.scroll_to_mark(mark, 0.0, True, 0.0, 1.0)
 
     def start_process(self):
+        """Launch Setup without recursively reopening this viewer."""
         command = ["bash", self.script] + self.args
         self.append_output("$ " + " ".join(command) + "\n\n")
         env = os.environ.copy()
@@ -293,6 +314,7 @@ class BootstrapProgressWindow(Gtk.Window):
         return False
 
     def read_output(self, stream, condition):
+        """Read installer output while GTK remains responsive."""
         if condition & GLib.IO_IN:
             line = stream.readline()
             if line:
@@ -306,6 +328,7 @@ class BootstrapProgressWindow(Gtk.Window):
         return True
 
     def check_process(self):
+        """Poll for the child exit status."""
         if self.process is None:
             return False
         rc = self.process.poll()
@@ -316,6 +339,7 @@ class BootstrapProgressWindow(Gtk.Window):
         return False
 
     def finish(self, success):
+        """Show the final installation result."""
         if success:
             self.mark_step("complete")
             self.status.set_text("Completed successfully.")
@@ -326,11 +350,13 @@ class BootstrapProgressWindow(Gtk.Window):
         self.close_button.set_sensitive(True)
 
     def cancel_process(self, _button):
+        """Request that the running installer stop."""
         if self.process is not None:
             self.process.terminate()
             self.append_output("\nCancellation requested.\n")
 
     def on_destroy(self, _widget):
+        """End the viewer session."""
         if self.process is not None and self.process.poll() is None:
             self.exit_code = 130
             self.process.terminate()
@@ -338,6 +364,7 @@ class BootstrapProgressWindow(Gtk.Window):
 
 
 def main():
+    """Launch the progress viewer for the supplied Setup command."""
     if len(sys.argv) < 2:
         raise SystemExit("Usage: rtd-bootstrap-progress-gtk.py /path/to/rtd-me.sh.cmd [args...]")
     script = Path(sys.argv[1])

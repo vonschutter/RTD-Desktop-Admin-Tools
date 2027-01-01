@@ -5,15 +5,15 @@
 #::                               G R A P H I C A L    L A U N C H E R
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #::::::::::::::::::::::::::::::::::::::::::// RTD Script Menu //::::::::::::::::::::::::::::::::::::::// Linux //::::::::
-#:: Module:     oem-system-admin.mod
-#:: Script:     rtd-script-menu
-#:: Author(s):  RTD Team (vonschutter)
-#:: Version:    1.0
+#:: Module:       oem-system-admin.mod
+#:: Script:       rtd-script-menu
+#:: Author(s):    RTD Team (vonschutter)
+#:: Version:      1.0
 #::
-#:: Purpose:    Show a Zenity-based picker for installed RTD scripts under the active RTD module tree.
+#:: Purpose:      Show a Zenity-based picker for installed RTD scripts under the active RTD module tree.
 #::
 #:: Value:      Run a registered RTD command in a terminal.
-#:: Usage:      rtd-script-menu [--help|--auto|--noninteractive]
+#:: Usage:        rtd-script-menu [--help|--auto|--noninteractive]
 #:: Examples:   rtd-script-menu; rtd-script-menu --auto (prepare only)
 #::             Interactive host repairs require consent and administrator access.
 #::
@@ -30,8 +30,8 @@
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
 if (( BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4) )); then
-	echo "ERROR: RTD _rtd_library requires Bash 4.4 or newer. Current shell: Bash ${BASH_VERSION}." >&2
-	return 1 2>/dev/null || exit 1
+        echo "ERROR: RTD _rtd_library requires Bash 4.4 or newer. Current shell: Bash ${BASH_VERSION}." >&2
+        return 1 2>/dev/null || exit 1
 fi
 
 #::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -53,14 +53,14 @@ _tla=${_scriptname:0:3}
 
 
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
-	cat <<EOF
+        cat <<EOF
 Usage:
   $(basename "$0") [--help|-h]
 
 Description:
   Show a Zenity-based picker for installed RTD scripts under /opt/$_tla/modules.
 EOF
-	exit 0
+        exit 0
 fi
 
 
@@ -83,29 +83,34 @@ rtd_ui::unattended && exit 0
 commands=()
 root=$(dirname "$(dirname "$(readlink -f "$library")")")
 bin=${root%/opt/rtd}/usr/local/bin
+
 for link in "$bin"/rtd-*; do
-    [[ -L $link && -x $link && ${link##*/} != rtd-script-menu ]] || continue
-    [[ $(readlink -f -- "$link") == "$root"/modules/* ]] || continue
-    commands+=("${link##*/}")
+        [[ -L $link && -x $link && ${link##*/} != rtd-script-menu ]] || continue
+        [[ $(readlink -f -- "$link") == "$root"/modules/* ]] || continue
+        commands+=("${link##*/}")
 done
+
 if (( ! ${#commands[@]} )); then
-    rtd_ui::failure 'RTD Script Menu' 'No registered commands found. Run rtd-self-update --repair and try again.'
-    exit 1
+        rtd_ui::failure 'RTD Script Menu' 'No registered commands found. Run rtd-self-update --repair and try again.'
+        exit 1
 fi
 # GTK 4 Zenity has no window-icon option for list dialogs.
 icon="$(dirname "$(readlink -f -- "${BASH_SOURCE[0]}")")/Media_files/rtd-script-menu.svg"
 identity=()
 if [[ -r $icon ]] && zenity --help-all 2>/dev/null | grep -q -- '--window-icon'; then
-    identity=(--window-icon="$icon")
+        identity=(--window-icon="$icon")
 fi
 _run=$(zenity "${identity[@]}" --list --title "RTD Tools" --text "Select a command" --column "Command" --width=800 --height=600 "${commands[@]}") || { rc=$?; (( rc == 1 )) && exit 0; exit "$rc"; }
+
 for cmd in "${commands[@]}"; do
-    if [[ $cmd == "$_run" ]]; then
-        for terminal in x-terminal-emulator konsole xterm; do
-            if command -v "$terminal" >/dev/null; then exec "$terminal" -e "$bin/$cmd"; fi
-        done
-        if command -v gnome-terminal >/dev/null; then exec gnome-terminal -- "$bin/$cmd"; fi
-        zenity "${identity[@]}" --error --text="No supported terminal emulator is installed."
-        exit 1
-    fi
+        if [[ $cmd == "$_run" ]]; then
+
+                for terminal in x-terminal-emulator konsole xterm; do
+                        if command -v "$terminal" >/dev/null; then exec "$terminal" -e "$bin/$cmd"; fi
+                done
+
+                if command -v gnome-terminal >/dev/null; then exec gnome-terminal -- "$bin/$cmd"; fi
+                zenity "${identity[@]}" --error --text="No supported terminal emulator is installed."
+                exit 1
+        fi
 done

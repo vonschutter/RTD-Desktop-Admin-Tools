@@ -1,3 +1,15 @@
+#:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#::  rtd-oem-windows-setup-splash.ps1 // Windows
+#:: Author(s):    RTD team
+#:: Version:      Repository revision
+#::
+#:: Purpose:      Present Windows Setup presets and stream progress from the configuration worker.
+#:: Value:        Keep the interactive and unattended workflows on the same worker.
+#:: Usage:        Run interactively or supply -AutoStart. System changes require elevation.
+#:: Examples:     .\rtd-oem-windows-setup-splash.ps1 -Preset Minimal -SkipSysprep
+#:: Dependencies: Windows PowerShell, WPF and the RTD Windows Setup worker.
+#:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
 # RunTime Data Windows Setup graphical launcher
 #
 # This WPF frontend keeps the configuration worker usable from a terminal while
@@ -39,12 +51,14 @@ $Script:SetupState = $null
 $Script:FrontendLog = "C:\RTD\log\windows-setup-splash.log"
 
 function Test-SetupAdministrator {
+    # Check whether the current launcher is elevated.
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = New-Object Security.Principal.WindowsPrincipal($identity)
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
 function Test-SetupVirtualMachine {
+    # Identify virtual hardware before offering guest options.
     try {
         $computerSystem = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop
         $bios = Get-CimInstance -ClassName Win32_BIOS -ErrorAction SilentlyContinue
@@ -66,6 +80,7 @@ function Test-SetupVirtualMachine {
 }
 
 function Start-SetupElevated {
+    # Relaunch Setup with elevation and the selected options.
     if (Test-SetupAdministrator) {
         return
     }
@@ -113,6 +128,7 @@ function Start-SetupElevated {
 }
 
 function New-SetupDefaultState {
+    # Create a clean progress record.
     return [ordered]@{
         Runs = 0
         Completed = [ordered]@{}
@@ -120,6 +136,7 @@ function New-SetupDefaultState {
 }
 
 function ConvertTo-SetupStateHashtable {
+    # Convert persisted settings into a mutable lookup table.
     param(
         [Parameter(Mandatory = $true)]
         $InputObject
@@ -130,6 +147,7 @@ function ConvertTo-SetupStateHashtable {
     }
 
     $table = [ordered]@{}
+
     foreach ($property in $InputObject.PSObject.Properties) {
         if ($property.Value -is [pscustomobject]) {
             $table[$property.Name] = ConvertTo-SetupStateHashtable -InputObject $property.Value
@@ -137,10 +155,12 @@ function ConvertTo-SetupStateHashtable {
             $table[$property.Name] = $property.Value
         }
     }
+
     return $table
 }
 
 function Read-SetupState {
+    # Read progress left by an earlier setup run.
     if (-not (Test-Path -LiteralPath $Script:StatePath -PathType Leaf)) {
         return (New-SetupDefaultState)
     }
@@ -161,6 +181,7 @@ function Read-SetupState {
 }
 
 function Test-SetupStateCompleted {
+    # Check whether a setup phase is complete.
     param(
         [Parameter(Mandatory = $true)]
         [string]$Name
@@ -170,6 +191,7 @@ function Test-SetupStateCompleted {
 }
 
 function Save-SetupState {
+    # Write setup state for the next launch.
     try {
         New-Item -Path $Script:CoreDir -ItemType Directory -Force | Out-Null
         if (-not $Script:SetupState.Contains("UpdatedAt")) {
@@ -184,6 +206,7 @@ function Save-SetupState {
 }
 
 function Set-SetupStateCompleted {
+    # Mark the selected phase as complete.
     param(
         [Parameter(Mandatory = $true)]
         [string]$Name
@@ -198,11 +221,13 @@ function Set-SetupStateCompleted {
 }
 
 function Initialize-SetupTransportSecurity {
+    # Prepare transport settings for HTTPS downloads.
     [System.Net.ServicePointManager]::SecurityProtocol =
         [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
 }
 
 function Assert-SetupPowerShellSyntax {
+    # Reject a worker that fails PowerShell parsing.
     param(
         [Parameter(Mandatory = $true)]
         [string]$Path
@@ -225,6 +250,7 @@ function Assert-SetupPowerShellSyntax {
 }
 
 function Resolve-SetupWorker {
+    # Locate the local or downloaded configuration worker.
     if ($WorkerPath) {
         if (Test-Path -LiteralPath $WorkerPath -PathType Leaf) {
             Assert-SetupPowerShellSyntax -Path $WorkerPath
@@ -287,6 +313,7 @@ function Resolve-SetupWorker {
 }
 
 function Resolve-SetupBanner {
+    # Locate the splash window artwork.
     $localBanner = Join-Path $PSScriptRoot "Media_files\rtd-bootstrap-gui-banner.png"
     if (Test-Path -LiteralPath $localBanner -PathType Leaf) {
         return (Resolve-Path -LiteralPath $localBanner).Path
@@ -499,6 +526,7 @@ $controlNames = @(
     "SoftwareDot", "SoftwareText", "CompleteDot", "CompleteText", "SetupProgress",
     "ActivityOutput", "FooterStatus", "StartButton"
 )
+
 foreach ($controlName in $controlNames) {
     Set-Variable -Name $controlName -Value $window.FindName($controlName) -Scope Script
 }
@@ -525,6 +553,7 @@ switch ($Preset) {
     "Minimal" { $Script:PresetChoice.SelectedIndex = 1 }
     "LeaveDefaults" { $Script:PresetChoice.SelectedIndex = 2 }
 }
+
 $Script:InstallSoftwareChoice.IsChecked = -not $SkipSoftware
 $Script:GuestToolsChoice.IsChecked = (Test-SetupVirtualMachine) -and -not $SkipGuestTools
 $Script:DodSecureChoice.IsChecked = [bool]$ApplyDodSecureDefaults
@@ -538,7 +567,9 @@ if ($Script:SysprepChoice.IsChecked) {
 }
 
 function Update-PresetDescription {
+    # Explain the currently selected configuration preset.
     $selectedPreset = [string]$Script:PresetChoice.SelectedItem.Tag
+
     switch ($selectedPreset) {
         "Minimal" {
             $Script:PresetDescription.Text = "Keeps bundled applications while reducing telemetry, advertising, and background activity."
@@ -550,9 +581,11 @@ function Update-PresetDescription {
             $Script:PresetDescription.Text = "Removes consumer applications and applies performance-focused VM and VDI defaults."
         }
     }
+
 }
 
 function Set-SetupStep {
+    # Reflect the active setup phase in the progress view.
     param(
         [ValidateSet("Initialize", "Tuning", "Software", "Complete")]
         [string]$Step,
@@ -563,6 +596,7 @@ function Set-SetupStep {
 
     $dot = Get-Variable -Name "${Step}Dot" -ValueOnly -Scope Script
     $text = Get-Variable -Name "${Step}Text" -ValueOnly -Scope Script
+
     switch ($State) {
         "Active" {
             $dot.Fill = "#24C9F4"
@@ -591,9 +625,11 @@ function Set-SetupStep {
             $text.FontWeight = "Normal"
         }
     }
+
 }
 
 function Add-SetupOutput {
+    # Append worker messages to the visible log.
     param([string]$Line)
 
     if ([string]::IsNullOrWhiteSpace($Line)) {
@@ -610,15 +646,18 @@ function Add-SetupOutput {
 }
 
 function Invoke-ConfiguredLicenseActivation {
+    # Handle the configured licence activation step.
     $Script:CurrentStatus.Text = "Activating Windows and Office..."
     $Script:FooterStatus.Text = "Running KMS.cmd"
     Add-SetupOutput "Activating Windows and Office..."
 
     try {
         $output = & $env:ComSpec /d /c 'call "%CORE_DIR%\KMS.cmd" /K-WindowsOffice' 2>&1
+
         foreach ($line in @($output)) {
             Add-SetupOutput ([string]$line)
         }
+
         if ($LASTEXITCODE -eq 0) {
             return $true
         }
@@ -634,6 +673,7 @@ function Invoke-ConfiguredLicenseActivation {
 }
 
 function Invoke-SetupSysprep {
+    # Request system preparation for the next boot.
     $sysprep = Join-Path $env:SystemRoot "System32\Sysprep\Sysprep.exe"
     $unattend = "C:\RTD\core\unattend.xml"
     if (-not (Test-Path -LiteralPath $sysprep -PathType Leaf)) {
@@ -683,6 +723,7 @@ function Invoke-SetupSysprep {
 }
 
 function Read-SetupMarker {
+    # Read the progress marker emitted by the worker.
     param([string]$Line)
 
     if ($Line -notmatch '^RTD_STEP:([^:]+):([^:]+)$') {
@@ -691,6 +732,7 @@ function Read-SetupMarker {
 
     $step = $Matches[1]
     $state = $Matches[2]
+
     switch ("$step`:$state") {
         "initialize:start" {
             Set-SetupStep "Initialize" "Active"
@@ -757,14 +799,17 @@ function Read-SetupMarker {
             $Script:SetupProgress.Value = 100
         }
     }
+
     return $true
 }
 
 function Receive-SetupOutput {
+    # Drain output from the running installer.
     param([int]$MaximumLines = 80)
 
     $line = $null
     $linesRead = 0
+
     while ($linesRead -lt $MaximumLines -and $Script:LineQueue.TryDequeue([ref]$line)) {
         if (-not (Read-SetupMarker $line)) {
             Add-SetupOutput $line
@@ -772,9 +817,11 @@ function Receive-SetupOutput {
         $line = $null
         $linesRead++
     }
+
 }
 
 function Complete-SetupFrontend {
+    # Present the outcome and release frontend resources.
     param([int]$ExitCode)
 
     $Script:WorkerRunning = $false
@@ -841,6 +888,7 @@ function Complete-SetupFrontend {
 }
 
 function Start-SetupWorker {
+    # Start the configuration worker with the selected arguments.
     if ($Script:WorkerRunning) {
         return
     }

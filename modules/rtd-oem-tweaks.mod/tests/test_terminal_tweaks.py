@@ -1,3 +1,15 @@
+#:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#::  test_terminal_tweaks.py // Linux
+#:: Author(s):    RTD team
+#:: Version:      Repository revision
+#::
+#:: Purpose:      Verify the Terminal switches and repair handoff without changing a desktop.
+#:: Value:        Catch regressions in terminal tweaks before deployment.
+#:: Usage:        Run from the checkout as a normal user, without sudo.
+#:: Examples:     python3 -B -m unittest discover -s modules/rtd-oem-tweaks.mod/tests -p test_terminal_tweaks.py
+#:: Dependencies: Python 3 unittest and the local RTD checkout; Bash for shell fixtures.
+#:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
 """Verify the Terminal switches and repair handoff without changing a desktop.
 
 Run python3 -B -m unittest discover -s modules/rtd-oem-tweaks.mod/tests.
@@ -16,6 +28,7 @@ BACKEND = Path(__file__).resolve().parents[1] / "rtd-oem-tweaks"
 
 class TerminalTweaks(unittest.TestCase):
     def setUp(self):
+        # Stage the tweaks launcher and terminal settings.
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.home = Path(temp.name)
@@ -34,6 +47,7 @@ esac
         self.studio.chmod(0o700)
 
     def check(self, command, expected, code=0, **env):
+        # Check a terminal operation against the staged frontend.
         setup = """
 source "$HOME/backend"
 SCRIPT_DIR="$HOME/modules/tweaks"
@@ -56,6 +70,7 @@ rtd_login::terminal_motd() { echo "greeting $1"; }
 
     @unittest.skipUnless(os.getenv('DISPLAY') or os.getenv('WAYLAND_DISPLAY'), 'needs a display')
     def test_gtk_queue_survives_search_and_partial_failure(self):
+        # Retain hidden selections and keep failed changes available for retry.
         # Keep the real GTK event loop but stub all desktop operations.
         code = """
 import runpy, subprocess, sys
@@ -96,9 +111,11 @@ assert calls.count(("--list-tweaks",)) == 2
                        check=True, timeout=15, env=dict(os.environ, XDG_CONFIG_HOME=str(self.home)))
 
     def test_invalid_batch_cannot_partially_apply(self):
+        # Validate every key before modifying the first setting.
         self.check('write_error() { :; }; apply_tweaks_cli motd unknown', [], 64)
 
     def test_profile_validation_and_unterminated_last_line(self):
+        # Parse the final profile entry even if the file lacks a trailing newline.
         profile = self.home / "demo.profile"
         profile.write_text("motd\nunknown")
         cmd = 'PROFILE_DIR=$HOME; write_error() { :; }; apply_profile_cli demo'
@@ -107,10 +124,12 @@ assert calls.count(("--list-tweaks",)) == 2
         self.check(cmd, ["greeting on"])
 
     def test_greeting_is_independent_of_theme_studio(self):
+        # Exercise the login message without installing a terminal theme.
         self.check("set_tweak_state_cli motd on; set_tweak_state_cli motd off",
                    ["greeting on", "greeting off"])
 
     def test_missing_studio_prompts_only_on_request_and_resumes_after_repair(self):
+        # Continue with the original terminal selection after an approved repair.
         self.check("tweak_is_applied terminal_theme", [], 1)
         self.check("set_tweak_state_cli terminal_theme on", ["ask"], 130)
         self.check("set_tweak_state_cli terminal_theme on",

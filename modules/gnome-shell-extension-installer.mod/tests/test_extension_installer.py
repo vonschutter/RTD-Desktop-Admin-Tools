@@ -1,3 +1,15 @@
+#:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#::  test_extension_installer.py // Linux
+#:: Author(s):    RTD team
+#:: Version:      Repository revision
+#::
+#:: Purpose:      Install sample GNOME extensions offline and verify failed updates are safe.
+#:: Value:        Catch regressions in extension installer before deployment.
+#:: Usage:        Run from the checkout as a normal user, without sudo.
+#:: Examples:     python3 -B -m unittest discover -s modules/gnome-shell-extension-installer.mod/tests -p test_extension_installer.py
+#:: Dependencies: Python 3 unittest and the local RTD checkout; Bash for shell fixtures.
+#:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
 """Install sample GNOME extensions offline and verify failed updates are safe.
 
 Run python3 -B -m unittest discover -s modules/gnome-shell-extension-installer.mod/tests.
@@ -19,12 +31,14 @@ APP = Path(__file__).resolve().parents[1] / 'rtd-gnome-shell-extension-installer
 @unittest.skipIf(os.geteuid() == 0, 'test only the user-local destination')
 class InstallerTests(unittest.TestCase):
     def test_selected_id_and_archive_must_agree(self):
+        # Reject a bundle that identifies a different extension before replacing the installed copy.
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
             uuid = 'example@local'
             info = {'name': 'Example', 'uuid': uuid, 'pk': 307, 'creator': 'Test',
                     'shell_version_map': {'50': {'pk': 321, 'version': 2}}}
             (root / 'info').write_text(json.dumps(info))
+
             for tool, body in {
                     'gnome-shell': 'echo "GNOME Shell 50.1"',
                     'gnome-extensions': 'exit 0',
@@ -36,11 +50,13 @@ cat "$HOME/info"'''}.items():
                 command = root / tool
                 command.write_text('#!/bin/bash\n' + body + '\n')
                 command.chmod(0o755)
+
             temp = root / 'work'
             temp.mkdir()
             env = dict(os.environ, HOME=work, XDG_DATA_HOME=work + '/.local/share',
                        TMPDIR=str(temp), PATH=work + ':/usr/bin:/bin')
             installed = root / '.local/share/gnome-shell/extensions' / uuid
+
             for case in ('first', 'wrong-uuid', 'unsafe-path', 'upgrade'):
                 with self.subTest(case=case):
                     with zipfile.ZipFile(root / 'data.zip', 'w') as archive:
