@@ -46,7 +46,7 @@ For a greeting without a new prompt, open **Terminal → Show a message of the d
 
 ## Try a look and revert it
 
-Use [RTD Theme Studio](https://github.com/vonschutter/RTD-Themes/tree/main/modules/Theme-Studio) to apply a desktop layout with **OS Look** or change colors and wallpaper with **Plus!**.
+Use [RTD Theme Studio](https://github.com/vonschutter/RTD-Themes/blob/main/doc/README.md) to apply a desktop layout with **OS Look** or change colors and wallpaper with **Plus!**.
 
 1. Start `rtd-theme-studio` in your GNOME session or run `rtd-theme-studio --terminal`. Review dependency prompts. Do not run the whole program as root.
 2. Before experimenting, save a named look with `rtd-theme-studio save-look before-lab` or the saved-look controls. Record the current wallpaper and whether you use a GTK 4 override.
@@ -62,4 +62,4 @@ Use [RTD Theme Studio](https://github.com/vonschutter/RTD-Themes/tree/main/modul
 2. Choose a matching result. If you only want the files, review `--no-install` in the [extension guide](../modules/gnome-shell-extension-installer.mod/README.md). Do not skip prompts on the first attempt.
 3. After installation, sign out and back in if required. Inspect `gnome-extensions list` and the Extensions application. Enable one extension at a time. If the panel misbehaves, disable that extension before changing unrelated settings.
 
-[Theme Studio reference](https://github.com/vonschutter/RTD-Themes/blob/main/modules/Theme-Studio/README.md) · [GNOME tweaks reference](../modules/rtd-oem-tweaks.mod/README.md) · [Back to tasks](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/USE_CASES.md)
+[Theme Studio reference](https://github.com/vonschutter/RTD-Themes/blob/main/doc/README.md) · [GNOME tweaks reference](../modules/rtd-oem-tweaks.mod/README.md) · [Back to tasks](https://github.com/vonschutter/RTD-Core-Admin-Tools/blob/main/docs/USE_CASES.md)

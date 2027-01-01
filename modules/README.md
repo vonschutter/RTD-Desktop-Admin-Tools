@@ -1,6 +1,6 @@
 # Desktop modules
 
-- [Theme-Studio](https://github.com/vonschutter/RTD-Themes/blob/main/modules/Theme-Studio/README.md)
+- [Theme-Studio](https://github.com/vonschutter/RTD-Themes/blob/main/doc/README.md)
 - [gnome-shell-extension-installer.mod](gnome-shell-extension-installer.mod/README.md)
 - [light-weight-office-games.mod](light-weight-office-games.mod/README.md)
 - [oem-app-runner.mod](oem-app-runner.mod/README.md)
