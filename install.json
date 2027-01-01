@@ -1,4 +1,12 @@
 {
+  "_documentation": {
+    "purpose": "Tell Core where to install Desktop Admin Tools without a separate desktop installer.",
+    "used_by": "RTD-Core-Admin-Tools/core/rtd_install.py reads this checkout during prepare_components when Setup selects Desktop.",
+    "how_it_works": "Core uses mounts to map repository paths into /opt/rtd. An exact path overrides a directory mapping. Unmapped files go under prefix.",
+    "example": "Core installs modules/ under /opt/rtd/modules, but places modules/README.md in /opt/rtd/docs/desktop/modules/README.md.",
+    "validation": "Core verifies the tracked files listed in required and checks that the module descriptors provide every name in commands.",
+    "maintenance": "Update these paths when moving files. Define menu entries in the module tools.json, not here."
+  },
   "version": 1,
   "prefix": "docs/desktop",
   "mounts": {

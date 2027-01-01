@@ -1,3 +1,11 @@
 {
+  "_documentation": {
+    "purpose": "Publish the terminal installer for searching and installing GNOME Shell extensions. No extension is activated by registration.",
+    "used_by": "RTD-Core-Admin-Tools/core/rtd_install.py reads this during installation, updates and --register.",
+    "registration": "Core links /usr/local/bin/rtd-gnome-shell-extension-installer to the same-named executable beside this file.",
+    "how_it_works": "An empty object means command only: no desktop entry. Run the command separately to use the tool.",
+    "example": "rtd-gnome-shell-extension-installer -s \"User Themes\"",
+    "maintenance": "Edit this source descriptor, not the installed links. Keep command names in sync with executable filenames."
+  },
   "rtd-gnome-shell-extension-installer": {}
 }

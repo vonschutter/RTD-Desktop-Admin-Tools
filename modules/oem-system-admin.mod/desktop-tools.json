@@ -1,4 +1,13 @@
 {
+  "_documentation": {
+    "purpose": "Add desktop commands to the shared system administration module without replacing Core’s tools.json.",
+    "used_by": "RTD-Core-Admin-Tools/core/rtd_install.py reads this during installation, updates and --register.",
+    "registration": "Each command key names an executable beside this file. Core creates a matching link in /usr/local/bin.",
+    "how_it_works": "Script Menu checks for Zenity and a terminal backend. System Console has its own menu icon. Huion setup and Tracker restart have empty entries, so they get command links only.",
+    "example": "rtd-script-menu",
+    "profiles": "Desktop and VDI add menu entries for graphical commands. Headless registration creates only command links.",
+    "maintenance": "Edit this source descriptor, not the installed links. Keep command names in sync with executable filenames."
+  },
   "rtd-configure-huion": {},
   "rtd-script-menu": {
     "name": "RTD Script Menu",

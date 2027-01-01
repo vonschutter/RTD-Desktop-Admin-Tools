@@ -1,4 +1,13 @@
 {
+  "_documentation": {
+    "purpose": "Register the World of Tanks utility for opening Steam or selecting a replay.",
+    "used_by": "RTD-Core-Admin-Tools/core/rtd_install.py reads this during installation, updates and --register.",
+    "registration": "Core links /usr/local/bin/rtd-steam-world-of-tanks-utility to the same-named executable beside this file.",
+    "how_it_works": "Core uses name and icon for the desktop entry. Empty args open the World of Tanks picker. The utility handles Steam and replay selection; registration does not launch a game.",
+    "example": "rtd-steam-world-of-tanks-utility",
+    "profiles": "Desktop and VDI add menu entries for graphical commands. Headless registration creates only command links.",
+    "maintenance": "Edit this source descriptor, not the installed links. Keep command names in sync with executable filenames."
+  },
   "rtd-steam-world-of-tanks-utility": {
     "name": "RTD World of Tanks Utility",
     "args": [],

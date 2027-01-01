@@ -1,4 +1,13 @@
 {
+  "_documentation": {
+    "purpose": "Register the GNOME preference editor and its command-line backend.",
+    "used_by": "RTD-Core-Admin-Tools/core/rtd_install.py reads this during installation, updates and --register.",
+    "registration": "Core links /usr/local/bin/rtd-oem-tweaks to the same-named executable beside this file.",
+    "how_it_works": "OnlyShowIn comes from only. Core verifies rtd-oem-tweaks-gtk.py and the icon. The launch guard checks gsettings and the tweaks UI before opening the editor. Registration does not apply preferences.",
+    "example": "rtd-oem-tweaks",
+    "profiles": "Desktop and VDI add menu entries for graphical commands. Headless registration creates only command links.",
+    "maintenance": "Edit this source descriptor, not the installed links. Keep command names in sync with executable filenames."
+  },
   "rtd-oem-tweaks": {
     "name": "RTD Desktop Tweaks",
     "args": [],

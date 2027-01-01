@@ -1,6 +1,6 @@
 # RTD-Desktop-Admin-Tools configuration files
 
-These JSON files are consumed as data. Keep explanations here: comments break strict JSON and extra keys can become commands or catalog entries.
+Read the documentation at the top of each JSON file for its purpose, consumers and an example. JSON does not support comments. In command descriptors, Core reserves only the top-level `_documentation` object for explanatory text. All other keys must name public commands.
 
 ## Deployment plan
 
@@ -10,7 +10,7 @@ The system administration module shares a destination with Core. Its [desktop-to
 
 ## Command registration
 
-Each key in a module descriptor names a command in the same directory. An empty object registers a command without supplying desktop metadata. Graphical entries can specify a display name, argument list and module-relative icon. Keep arguments as separate array elements. Check any companion file (`requires`), runtime capabilities (`needs`) and desktop restriction (`only`) before changing a launcher.
+Each command key in a module descriptor names a command in the same directory. An empty object registers a command without supplying desktop metadata. Graphical entries can specify a display name, argument list and module-relative icon. Keep arguments as separate array elements. Check any companion file (`requires`), runtime capabilities (`needs`) and desktop restriction (`only`) before changing a launcher.
 
 | Descriptor | Registered commands |
 | --- | --- |

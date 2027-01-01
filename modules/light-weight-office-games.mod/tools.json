@@ -1,4 +1,13 @@
 {
+  "_documentation": {
+    "purpose": "Put the Office Games picker on the desktop menu without installing games during registration.",
+    "used_by": "RTD-Core-Admin-Tools/core/rtd_install.py reads this during installation, updates and --register.",
+    "registration": "Core links /usr/local/bin/rtd-light-weight-office-games to the same-named executable beside this file.",
+    "how_it_works": "The launcher checks administrative capability and a dialog backend before opening the picker. An empty args list starts the normal interactive workflow; it does not select any games.",
+    "example": "rtd-light-weight-office-games",
+    "profiles": "Desktop and VDI add menu entries for graphical commands. Headless registration creates only command links.",
+    "maintenance": "Edit this source descriptor, not the installed links. Keep command names in sync with executable filenames."
+  },
   "rtd-light-weight-office-games": {
     "name": "RTD Office Games",
     "args": [],

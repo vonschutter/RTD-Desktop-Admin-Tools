@@ -1,4 +1,13 @@
 {
+  "_documentation": {
+    "purpose": "Provide a desktop shortcut and a terminal command for inspecting hardware details.",
+    "used_by": "RTD-Core-Admin-Tools/core/rtd_install.py reads this during installation, updates and --register.",
+    "registration": "Core links /usr/local/bin/rtd-system-hardware-information to the same-named executable beside this file.",
+    "how_it_works": "Core builds the Hardware Information menu item from name and icon. The empty args list opens the normal hardware view without selecting an automatic repair.",
+    "example": "rtd-system-hardware-information",
+    "profiles": "Desktop and VDI add menu entries for graphical commands. Headless registration creates only command links.",
+    "maintenance": "Edit this source descriptor, not the installed links. Keep command names in sync with executable filenames."
+  },
   "rtd-system-hardware-information": {
     "name": "RTD Hardware Information",
     "args": [],
